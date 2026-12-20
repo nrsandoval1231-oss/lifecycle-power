@@ -104,6 +104,13 @@ for (const config of [base, { ...base, mw: 5, unit: 'NG2.5' }, { ...base, mw: 15
     const seq = buildSequence(plan);
     const paths = buildDemobilization(seq, plan.layout);
     const prevRoad = new Map();
+    const { load, custSub, island } = plan.layout;
+    const fixed = [
+      body({ x: load.cx, z: load.cz, yaw: 0 }, load.sx, load.sz, 0),
+      body({ x: (island.x0 + island.x1) / 2, z: (island.z0 + island.z1) / 2, yaw: 0 },
+        island.x1 - island.x0, island.z1 - island.z0, 0),
+      ...(custSub ? [body({ ...custSub, yaw: 0 }, custSub.sx, custSub.sz, 0)] : []),
+    ];
     for (let frame = 0; frame <= cues.duration * 60; frame++) {
       const t = frame / 60;
       const bodies = [];
@@ -114,6 +121,15 @@ for (const config of [base, { ...base, mw: 5, unit: 'NG2.5' }, { ...base, mw: 15
           : demobilizationJobState(job, paths, cues, t, newJobOut());
         if (pose.visible) bodies.push(body(pose.trailer, job.Lt, job.spec.width, 0, job.k));
         if (pose.tractor.visible) bodies.push(body(pose.tractor, 17.5, 8.4, 7.25, job.k));
+        if (t < cues.setFleet && pose.visible && pose.speed > 0 && pose.gear === 1) {
+          assert(pose.tractor.visible);
+          assertCoupled(job, pose, t);
+        }
+        if (t < cues.unload && pose.visible && (pose.raiseStack > 0 || pose.raiseInlet > 0)) {
+          assert.equal(pose.gear, 0);
+          assert.equal(pose.trailer.x, job.cx);
+          assert.equal(pose.trailer.z, job.cz);
+        }
         if (t >= cues.convoy && t < cues.clear) {
           assertCoupled(job, pose, t);
           assert.equal(pose.tractor.yaw, 0);
@@ -128,6 +144,9 @@ for (const config of [base, { ...base, mw: 5, unit: 'NG2.5' }, { ...base, mw: 15
         const a = bodies[i];
         const b = bodies[j];
         assert(a.job === b.job || !intersects(a, b), `rigs ${a.job} and ${b.job} overlap at ${t} s`);
+      }
+      for (const rig of bodies) {
+        assert(fixed.every((obstacle) => !intersects(rig, obstacle)), `rig ${rig.job} crosses fixed infrastructure at ${t} s`);
       }
     }
   });

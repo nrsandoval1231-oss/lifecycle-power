@@ -30,7 +30,7 @@ The scene ranges below describe the change from the checked-in reference. The sc
 
 ## Regression and release checks
 
-`npm test` samples inter-vehicle plan-view footprint intersections at 60 Hz for the three film cases and checks coupled convoy offsets, direction of travel, capacity and electrical graph structure, fixed term usage, and the cue-to-deployment clock. The vehicle check uses rectangular envelopes. It does not certify the physical swept path against all site assets, the tractor and trailer's internal articulation clearances, or the untouched interactive transport animation.
+`npm test` samples rectangular vehicle envelopes at 60 Hz for three film cases. It checks separation between vehicles and against the modeled customer load, customer substation and power island footprints. It also checks the moving hero's fifth-wheel alignment, landing gear before equipment deployment, coupled convoy offsets, forward progress, capacity, electrical graph structure, terminology and the cue-to-deployment clock. Physical swept paths against other site assets, tractor and trailer internal clearances, and the interactive transport animation remain outside this check.
 
 ### Scored edit cues
 
@@ -41,8 +41,8 @@ Narration is split between phrases and placed without changing its speed or subs
 | 00:00.65 | First audible narration onset by stem waveform | Unpowered data center opening |
 | 00:04.40 | Grid connection premise | Power-gap chart begins |
 | 00:12.60 | LCP brings the plant to the customer | Bridge power reveal |
-| 00:18.40 | Mobile gas turbines arrive by truck | Arrival sequence |
-| 00:29.40 | Positioning, stacks and intakes | Hero landing gear and staged fleet setup |
+| 00:18.40 / 00:20.82 | Wide lead-in / “Mobile gas turbines arrive by truck” | Arrival sequence, with the truck entering as the line continues |
+| 00:27.42 | Positioning, stacks and intakes | Hero landing gear, stack motion and staged fleet setup |
 | 00:36.15 / 00:37.78 | Electrical connection / fuel preparation | Connection and fuel stages |
 | 00:43.25 | “The turbines spin up” sentence begins | Startup ramp |
 | 00:46.10 | “And the data center comes to life” and musical accent | Progressive plant energization and building activation |
@@ -54,7 +54,7 @@ Narration is split between phrases and placed without changing its speed or subs
 | 01:20.00 | Plant moves on | Tractor preparation and convoy sequence |
 | 01:25.62 | Closing brand line | Brand card at full opacity, followed by score tail |
 
-Automatic transcription recovered the complete wording from the rendered 92.36-second audio bed. The mixed file measures −19.8 LUFS integrated and −2.2 dBTP. Audibility review used transcription and waveforms because this session does not support audio playback to the model.
+Automatic transcription recovered the complete wording from the 92.36-second audio bed. Waveform cross-correlation localized eleven sampled voice passages and the score impact within the 8 kHz comparison resolution of their edited positions. The mixed file measures −19.8 LUFS integrated and −2.2 dBTP. This session used transcription and waveforms for audio QA. Subjective listening on real speakers remains a human review step.
 
 ### Observed verification to date
 
