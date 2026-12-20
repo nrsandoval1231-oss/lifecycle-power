@@ -109,14 +109,13 @@ Edits are written back into the URL as you type.
 
 ## Render Bridge Power Film V2
 
-The film uses the existing deterministic `window.film.renderAt(seconds)`
-interface. The release configuration is 100 MW, FT8, N+1 and no summer
-derating. `src/film-timeline.js` contains draft editorial cue timings from the
-production brief. Measure and review every cue against the approved Derek Take 2
-audio before rendering a scored master. Set each named cue in a JSON object in
-seconds from the master audio's start. The recorder validates their order and
-uses the master track length for the ending. The current `duration` entry is an
-estimate and can be omitted from the reviewed JSON.
+The film uses the deterministic `window.film.renderAt(seconds)` interface.
+The release configuration is 100 MW, FT8, N+1 and no summer derating.
+`docs/film/v2-cues.json` contains the picture cues for the recovered Derek
+Take 2 stem and original ElevenLabs score. The mix script verifies both source
+files by SHA-256. It positions narration phrases at their original speed,
+preserves the score timing, and applies gain automation for intelligibility
+and the energization beat. See [the QA record](docs/film-v2-qa.md) for timing.
 
 Requires Node 20.19+ or 22.12+, npm, ffmpeg, ffprobe and Playwright with Chromium.
 
@@ -126,19 +125,22 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 npm test
 npm run build
+node scripts/mix-film-v2.mjs \
+  /absolute/path/to/LCP-Derek-Take-2-Narration.mp3 \
+  /absolute/path/to/LCP-Original-ElevenLabs-Score.mp3 \
+  /absolute/path/to/LCP-V2-mix.m4a
 npm run film -- --mw 100 --unit FT8 --n1 --fps 30 --width 1920 --height 1080 \
-  --master-audio /absolute/path/to/Derek-Take-2.mp4 \
-  --cue-sheet /absolute/path/to/reviewed-cues.json \
+  --master-audio /absolute/path/to/LCP-V2-mix.m4a \
+  --cue-sheet docs/film/v2-cues.json \
   --out video/bridge-power-v2.mp4 --mobile-out video/bridge-power-v2-720p.mp4
 ```
 
-If the separate narration and score stems are unavailable, use the approved
-Derek Take 2 MP4 as `--master-audio`. The recorder takes its first audio track
-and copies it unchanged when it is AAC. A non-AAC approved mix is encoded
-once for MP4. The companion 720p MP4 copies the audio from the main export.
-The recorder neither generates nor mixes a soundtrack. Pass `--silent` by
-itself for an unscored workprint, optionally with a cue sheet. Save approved
-audio outside Git.
+The recorder takes the first audio track from the mixed M4A and copies its
+AAC packets into both exports. Add `--swiftshader` when rendering without a
+GPU. For a different master, supply its reviewed cue sheet in seconds from
+its start. The recorder uses the master track length for the ending.
+Pass `--silent` by itself for an unscored workprint, optionally with a cue
+sheet. Save approved audio outside Git.
 
 | Option | Default | Notes |
 |--------|---------|-------|

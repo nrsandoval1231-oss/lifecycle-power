@@ -4,11 +4,12 @@ import test from 'node:test';
 import { computePlan } from '../src/plan.js';
 import { buildSequence, newJobOut } from '../src/sequence.js';
 import { buildDemobilization, demobilizationJobState, filmArrivalState } from '../src/demobilization.js';
-import { deploymentTime, filmCapacity, filmCues } from '../src/film-timeline.js';
+import { deploymentTime, filmCapacity, filmCues, filmFlowBeats } from '../src/film-timeline.js';
 import { filmPowerRoutes } from '../src/film-power.js';
 
 const base = { mw: 100, unit: 'FT8', n1: true, derate: false, site: 'dc' };
 const cues = filmCues();
+const scoredCues = filmCues(JSON.parse(readFileSync(new URL('../docs/film/v2-cues.json', import.meta.url))));
 
 test('film capacity derives the full-load and outage values from each configured fleet', () => {
   const result = filmCapacity(computePlan(base));
@@ -52,6 +53,25 @@ test('the customer substation and parallel battery are distinct electrical segme
   assert.equal(filmPowerRoutes(computePlan({ ...base, site: 'frac' })).battery.length, 0);
 });
 
+test('the scored edit aligns start, energization and grouped electrical highlights', () => {
+  const seq = buildSequence(computePlan(base));
+  assert.equal(scoredCues.start, 43.25);
+  assert.equal(scoredCues.energize, 46.1);
+  assert.equal(scoredCues.duration, 92.36);
+  assert.equal(deploymentTime(scoredCues.fuel, seq, scoredCues), seq.T.gas[0]);
+  assert.equal(deploymentTime(scoredCues.start, seq, scoredCues), seq.T.spool[0]);
+  assert.equal(deploymentTime(scoredCues.energize, seq, scoredCues), seq.T.load[0]);
+  const distribution = filmFlowBeats(scoredCues, true).find((beat) => beat.start === 59.05);
+  assert.deepEqual(distribution.nodes, [3, 4]);
+  assert.equal(distribution.end, scoredCues.substation);
+  assert.equal(filmFlowBeats(scoredCues, false).at(-2).end, scoredCues.delivery);
+  for (const hasSubstation of [true, false]) {
+    const beats = filmFlowBeats(scoredCues, hasSubstation);
+    assert(beats.every((beat, i) => i === 0 || beat.start === beats[i - 1].end));
+    assert.equal(beats.at(-1).end, scoredCues.reliability);
+  }
+});
+
 const dot = (x, y) => x[0] * y[0] + x[1] * y[1];
 
 function body(pose, length, width, offset, job) {
@@ -79,6 +99,7 @@ function assertCoupled(job, pose, t) {
 
 for (const config of [base, { ...base, mw: 5, unit: 'NG2.5' }, { ...base, mw: 150, derate: true }]) {
   test(`film clearance, coupling and forward convoy at 60 Hz · ${config.mw} MW ${config.unit}`, () => {
+    const cues = scoredCues;
     const plan = computePlan(config);
     const seq = buildSequence(plan);
     const paths = buildDemobilization(seq, plan.layout);

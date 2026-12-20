@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clockHours, prog } from './sequence.js';
 import { buildFilmPower, filmPowerRoutes } from './film-power.js';
-import { deploymentTime, filmCapacity, filmCues } from './film-timeline.js';
+import { deploymentTime, filmCapacity, filmCues, filmFlowBeats } from './film-timeline.js';
 import { buildDemobilization, demobilizationJobState, filmArrivalState } from './demobilization.js';
 import { formatDuration, SITE_TYPES } from './plan.js';
 
@@ -299,8 +299,12 @@ export function setupFilm(ctx) {
   const hero = demob.hero;
   const heroP = W(hero.cx, 10, hero.cz);
   const roadP = W(demob.east - 80, 5, demob.roadZ);
-  const mainChain = chain.filter((node) => !node.branch);
-  const stepDuration = (tF - tE - 1.2) / mainChain.length;
+  const flowBeats = filmFlowBeats(cue, Boolean(L.custSub));
+  const electrical = {
+    title: 'Transformers and switchgear',
+    line: 'Step up the voltage, then collect power on the distribution bus.',
+    pos: chain[3].pos.clone().lerp(chain[4].pos, 0.5),
+  };
 
   // chapters, on the deploy clock
   const firstPlaced = Math.min(...seq.jobs.map((j) => j.tPlaced));
@@ -452,16 +456,16 @@ export function setupFilm(ctx) {
     const fo = fade(t, tE + 0.2, tF + 0.4, 0.6, 0.6);
     show(ov.flowhead, fo, 20 * u);
     show(ov.chain, fo, 20 * u);
-    const step = Math.floor((t - tE - 0.65) / stepDuration);
+    const focus = flowBeats.find((beat) => t >= beat.start && t < beat.end);
     ov.nodes.forEach((n, i) => {
-      n.classList.toggle('on', chain[i].branch ? step >= 4 : i <= step);
-      n.classList.toggle('cur', !chain[i].branch && i === step);
+      n.classList.toggle('on', chain[i].branch ? t >= cue.distribution : Boolean(focus && i <= focus.nodes.at(-1)));
+      n.classList.toggle('cur', Boolean(focus?.nodes.includes(i)));
     });
     const battery = chain.find((node) => node.branch);
-    const powerPointer = fo > 0 && step >= 0 && step < mainChain.length;
+    const powerPointer = fo > 0 && focus;
     const batteryPointer = battery ? fade(t, cue.battery, tG - 0.15, 0.45, 0.45) : 0;
     if (powerPointer || batteryPointer) {
-      const c = batteryPointer ? battery : mainChain[step];
+      const c = batteryPointer ? battery : focus.nodes.length > 1 ? electrical : chain[focus.nodes[0]];
       _s.copy(c.pos).project(director.persp);
       const x = (_s.x * 0.5 + 0.5) * vw;
       const y = (-_s.y * 0.5 + 0.5) * window.innerHeight;
@@ -473,9 +477,8 @@ export function setupFilm(ctx) {
       ov.pointer.classList.toggle('ar', x > vw - 300 * u);
       ov.pB.textContent = c.title;
       ov.pS.textContent = c.line;
-      const lt = t - tE - 0.65 - step * stepDuration;
       const inView = _s.z > -1 && _s.z < 1 && x > 22 && x < vw - 22 && y > 44 && y < window.innerHeight * 0.78;
-      show(ov.pointer, inView ? batteryPointer || fo * Math.min(smooth(lt / 0.18), smooth((stepDuration - lt) / 0.18)) : 0);
+      show(ov.pointer, inView ? batteryPointer || fo * fade(t, focus.start, focus.end, 0.18, 0.18) : 0);
     } else show(ov.pointer, 0);
     // reliability cards
     show(ov.cards[0], fade(t, tF + 0.3, tG + 0.2, 0.6, 0.5), 24 * u);
@@ -485,7 +488,7 @@ export function setupFilm(ctx) {
     show(ov.g2, fade(t, cue.prepare, tH + 0.2, 0.7, 0.6), 22 * u);
     show(ov.pill, fade(t, cue.gridOn, tH + 0.2, 0.5, 0.5));
     // end card
-    show(ov.end, fade(t, tH + 0.4, duration + 1, 0.9, 0.1), 26 * u);
+    show(ov.end, fade(t, tH, duration + 1, 0.6, 0.1), 26 * u);
     show(ov.fadeout, smooth(prog(t, duration - 0.6, duration)));
   }
 

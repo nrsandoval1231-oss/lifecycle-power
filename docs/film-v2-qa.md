@@ -1,10 +1,10 @@
 # Bridge Power Film V2 · QA and approval record
 
-**Status** — Source work in review. The approved Derek Take 2 assets are required to verify and release a scored 1080p master or scored 720p companion. The only tracked MP4 is the original 720p reference using the repository synth. Both Derek cuts, the approved narration and the ElevenLabs score were unavailable in the checked workspace, GitHub refs/releases and targeted connected searches. No new audio was commissioned.
+**Status** — V2 uses the recovered Derek Take 2 narration and original ElevenLabs score supplied as separate MP3s. Decoded durations are 53.36 and 92.36 seconds. The supplied provenance identified the selected generation and mix cues. The original two Derek video exports were unavailable for independent picture comparison. The checked-in 720p reference uses the repository synth and remains untouched. No new audio was commissioned.
 
 ## Timecoded comparison
 
-The times below are editorial targets from the V2 brief. They do not identify the position of words or musical accents in Derek Take 2. This must be verified against the master before release.
+The scene ranges below describe the change from the checked-in reference. The scored cue sheet and the audio checks are recorded separately below.
 
 | Target | Checked-in reference | V2 source |
 | --- | --- | --- |
@@ -13,11 +13,11 @@ The times below are editorial targets from the V2 brief. They do not identify th
 | 00:13–00:19 | Title appears over the unbuilt layout. Customer demand isn't shown. | Existing title and brand colors, with configuration-derived customer demand. |
 | 00:19–00:36 | Intersecting transport sweeps as multiple rigs reverse across the same roads and lanes. | Representative articulated arrival and a cut to the set fleet. The fifth wheel stays coupled to the hero trailer on the approach. This compresses the fleet's off-camera assembly. |
 | 00:36–00:46 | Generic assembly clock is easy to read as turnkey time. | Separate prepared-site installation scope, hookup, startup and synchronization cues. The supply and distribution overlay is schematic. |
-| 00:43–00:49 | Energization follows deployment time. | Independent hero cue, progressive power indication and roof fan motion. Demand, fleet makeup, installed rating and one-out capacity derive from the active plan. Impact alignment awaits the approved score. |
-| 00:49–01:05 | Power particles directly follow a generic collector to the load. Battery occupies a numbered position in the sequence. | Equipment stages include customer substation and data center separately. A parallel battery branch follows the distribution bus. GPU transient claims are excluded from the explainer copy. |
+| 00:43–00:49 | Energization follows deployment time. | Independent startup and energization cues, progressive power indication and roof fan motion. The energization command and score impact are at 46.10. Demand, fleet makeup, installed rating and one-out capacity derive from the active plan. |
+| 00:49–01:05 | Power particles directly follow a generic collector to the load. Battery occupies a numbered position in the sequence. | Equipment stages include customer substation and data center separately. Transformers and switchgear are highlighted together at 59.05 while the picture retains their physical order. A parallel battery branch follows the distribution bus. |
 | 01:05–01:12 | The reliability card makes an unconditional survival claim. | Identifies nominal or site-rated power with one unit unavailable and flags a shortfall when applicable. Battery power and energy appear as separate units. |
 | 01:12–01:25 | Utility construction is followed by reversal of deployment. | Forward editorial beats cover utility, unloading, shutdown, preparation, isolated coupling, coupled convoy and clean-site wide shot. Customer power stays on as the illustration transfers supply. The edit compresses transport and disconnection off camera. |
-| 01:25–end | The model remains visible through the end-card wash. | Opaque brand card with white space and legible “Illustrative layout. Not for construction.” Approved score resolution remains to be reviewed. |
+| 01:25–end | The model remains visible through the end-card wash. | Opaque brand card with white space and legible “Illustrative layout. Not for construction.” The score retains its original resolving tail. |
 
 ## Scope of engineering and claims approval
 
@@ -26,17 +26,39 @@ The times below are editorial targets from the V2 brief. They do not identify th
 - **Prepared-site schedule.** Confirm fuel, civil works, permitting, electrical readiness, staffing, commissioning scope, and the rule that up to four units start per day. The schedule shown concerns installation on a prepared site. Three days does not describe the entire project.
 - **Electrical and mechanical design.** The displayed topology is an illustrative one-line. Confirm equipment ratings and physical routing, grounding/bonding, protection, transformer and breaker placement, site clearances, truck turning envelopes, rigging, coupling geometry and utility transfer. The forward edit shows an outcome without representing a particular live-transfer method.
 - **Reliability and storage.** A nominal one-out capacity calculation is not a dynamic response or uptime guarantee. Confirm short-circuit and transient studies, controls, inverter response, state of charge, discharge duration, and response to GPU load swings. The shown 20 MW and 40 MWh at 100 MW demand come from the existing illustrative sizing rule.
-- **Brand and production release.** Approve final wordmark, narrator wording and mix, title-safe text, verified citations and any external distribution. If the approved mixed track contains the terminology the brief asks to remove, obtain an approved corrected line or revised authorized master and suitable stems. A visual edit cannot change words in the master.
+- **Brand and production release.** Approve final wordmark, narrator wording and mix, title-safe text, verified citations and any external distribution. The recovered Take 2 wording uses “data center” in the opening, startup and distribution lines.
 
 ## Regression and release checks
 
 `npm test` samples inter-vehicle plan-view footprint intersections at 60 Hz for the three film cases and checks coupled convoy offsets, direction of travel, capacity and electrical graph structure, fixed term usage, and the cue-to-deployment clock. The vehicle check uses rectangular envelopes. It does not certify the physical swept path against all site assets, the tractor and trailer's internal articulation clearances, or the untouched interactive transport animation.
 
-Confirm the duration, entire audible mix and words, video frame rate, all cuts, motion and camera clearances, and the complete clip at phone and desktop size using the scored export. Check the supplied master for any legacy language or numerical claims before locking cues.
+### Scored edit cues
+
+Narration is split between phrases and placed without changing its speed or substituting words. The score starts at the original zero. The mix applies gain automation during dialogue and an extra dip before energization. Original media stays outside Git. Approximate transcription timings depend on how the speech model detects each word. The placements below are from the edit sheet and quiet-boundary measurements.
+
+| Time | Audio | Picture |
+| --- | --- | --- |
+| 00:00.65 | First audible narration onset by stem waveform | Unpowered data center opening |
+| 00:04.40 | Grid connection premise | Power-gap chart begins |
+| 00:12.60 | LCP brings the plant to the customer | Bridge power reveal |
+| 00:18.40 | Mobile gas turbines arrive by truck | Arrival sequence |
+| 00:29.40 | Positioning, stacks and intakes | Hero landing gear and staged fleet setup |
+| 00:36.15 / 00:37.78 | Electrical connection / fuel preparation | Connection and fuel stages |
+| 00:43.25 | “The turbines spin up” sentence begins | Startup ramp |
+| 00:46.10 | “And the data center comes to life” and musical accent | Progressive plant energization and building activation |
+| 00:49.00 / 00:52.25 | Pipeline / gas conditioning | Pipeline / fuel skid highlights |
+| 00:55.70 / 00:59.05 | Generation / switchgear and transformers | Fleet / grouped electrical equipment |
+| 01:05.00 / 01:08.30 | Redundancy / batteries | N+1 capacity / parallel battery |
+| 01:12.00 | Utility is ready | Utility becomes available |
+| 01:15.30 | Just after “transitions to the grid” | Customer utility indication |
+| 01:20.00 | Plant moves on | Tractor preparation and convoy sequence |
+| 01:25.62 | Closing brand line | Brand card at full opacity, followed by score tail |
+
+Automatic transcription recovered the complete wording from the rendered 92.36-second audio bed. The mixed file measures −19.8 LUFS integrated and −2.2 dBTP. Audibility review used transcription and waveforms because this session does not support audio playback to the model.
 
 ### Observed verification to date
 
-- Production build and all seven source tests passed. The Chromium checks exercised the three baseline interactive configurations through the powered status and dimensioned plan. Desktop and portrait V2 captures covered the editorial beats, and a sampled coupling frame reproduced byte-for-byte after seeking through different states.
+- Production build and all eight source tests passed. The Chromium checks exercised the three baseline interactive configurations through the powered status and dimensioned plan. Desktop and portrait V2 captures covered the editorial beats, and a sampled coupling frame reproduced byte-for-byte after seeking through different states.
 - Baseline 100 MW FT8 N+1 arrival envelopes overlapped on 747 samples at 60 Hz under the rectangular test. The V2 representative arrival, coupled road convoy and parked fleet pass the same inter-vehicle envelope check for the three tested configurations. Site furniture, overhangs, undercarriage contact and swept clearances require engineering review.
 - The AAC mux path was checked with a silent test fixture outside the repository. The source, main export and scaled companion had identical encoded audio packet hashes. This tests the pipeline. It provides no evidence about the missing narration, score, timing, or wording.
 - The chart was clipped in the first 390 × 844 check. The final portrait capture shows both ranges in frame. At a simulated 390-pixel-wide 16:9 playback size, the primary figures remained legible and the supporting copy was easier to read at landscape size. Phone playback with the approved mix remains a release check.

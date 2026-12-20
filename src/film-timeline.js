@@ -6,11 +6,17 @@ export const FILM_CUES = Object.freeze({
   deploy: 18.4,
   setFleet: 32.4,
   connect: 36,
+  fuel: 40.8,
   start: 43.5,
   synchronize: 45.2,
   energize: 46.7,
   powered: 47.7,
   flow: 49,
+  conditioning: 51.4,
+  generation: 53.8,
+  distribution: 57,
+  substation: 61,
+  delivery: 63,
   reliability: 65,
   battery: 68.3,
   utility: 72,
@@ -48,7 +54,7 @@ export function filmCues(overrides = {}) {
 export function deploymentTime(t, seq, cue) {
   const T = seq.T;
   const points = [
-    [cue.deploy, 0], [cue.setFleet, T.skids[0] - 0.5], [cue.connect, T.skids[0]], [cue.start, T.spool[0]],
+    [cue.deploy, 0], [cue.setFleet, T.skids[0] - 0.5], [cue.connect, T.skids[0]], [cue.fuel, T.gas[0]], [cue.start, T.spool[0]],
     [cue.synchronize, T.spool[1]], [cue.energize, T.load[0]],
     [cue.powered, T.load[1]], [cue.flow, T.end],
   ];
@@ -61,6 +67,17 @@ export function deploymentTime(t, seq, cue) {
     }
   }
   return T.end;
+}
+
+export function filmFlowBeats(cue, hasSubstation) {
+  return [
+    { start: cue.flow, end: cue.conditioning, nodes: [0] },
+    { start: cue.conditioning, end: cue.generation, nodes: [1] },
+    { start: cue.generation, end: cue.distribution, nodes: [2] },
+    { start: cue.distribution, end: hasSubstation ? cue.substation : cue.delivery, nodes: [3, 4] },
+    ...(hasSubstation ? [{ start: cue.substation, end: cue.delivery, nodes: [5] }] : []),
+    { start: cue.delivery, end: cue.reliability, nodes: [hasSubstation ? 6 : 5] },
+  ];
 }
 
 export function filmCapacity(plan) {
