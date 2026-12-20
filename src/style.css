@@ -556,3 +556,12 @@ html.film #labels, html.film #card, html.film #toast { display: none !important;
 }
 
 #film .f-ring-only .f-stem, #film .f-ring-only .f-plabel { display: none; }
+
+/* Utility scene copy stays readable over the tractor and transmission line. */
+#film .f-g1 h2, #film .f-g2 h2 {
+  display: inline-block;
+  max-width: 88%;
+  padding: .2em .45em .24em;
+  background: #f7f9fb;
+  text-shadow: none;
+}
