@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#0d1116" />
+    <meta name="description" content="Mobile gas turbine power plant deployment, illustrated in 3D." />
+    <title>Life Cycle Power · Site Deployment</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1116'/%3E%3Cpath d='M18 4 8 18h7l-2 10 10-14h-7z' fill='%2333d6f5'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D view of the power plant site"></canvas>
+
+    <div id="loading" class="loading"><div class="spinner"></div><span>Preparing site…</span></div>
+
+    <header class="topbar">
+      <div class="title-block">
+        <span class="brand" contenteditable="plaintext-only" spellcheck="false" data-field="brand" data-placeholder="Company">Life Cycle Power</span>
+        <span class="title-sub">
+          <span class="customer" contenteditable="plaintext-only" spellcheck="false" data-field="customer" data-placeholder="Customer name"></span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span class="sitename" contenteditable="plaintext-only" spellcheck="false" data-field="sitename" data-placeholder="Site name"></span>
+        </span>
+      </div>
+      <nav class="tools" aria-label="View tools">
+        <button id="btn-flow" class="tool" aria-pressed="false" title="Show gas and power flow (F)">
+          <svg viewBox="0 0 24 24"><path d="M3 8h11M10 4l4 4-4 4M21 16H10M14 12l-4 4 4 4" /></svg><span>Flow</span>
+        </button>
+        <button id="btn-labels" class="tool" aria-pressed="true" title="Equipment labels (L)">
+          <svg viewBox="0 0 24 24"><path d="M4 5h11l5 7-5 7H4z" /><circle cx="9" cy="12" r="1.6" /></svg><span>Labels</span>
+        </button>
+        <button id="btn-top" class="tool" aria-pressed="false" title="Dimensioned plan view (T)">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5" /><path d="M4 9h16M9 9v11" /></svg><span>Top view</span>
+        </button>
+        <button id="btn-shot" class="tool" title="Save a PNG of this view">
+          <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg><span>Screenshot</span>
+        </button>
+        <button id="btn-full" class="tool icon-only" title="Full screen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        </button>
+        <button id="btn-panel" class="tool icon-only" aria-pressed="true" title="Show / hide panel (H)">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M9.5 4.5v15" /></svg>
+        </button>
+      </nav>
+    </header>
+
+    <aside id="panel" class="panel" aria-label="Configurator">
+      <button class="sheet-handle" id="sheet-handle" aria-label="Expand or collapse configurator"><i></i></button>
+      <div class="panel-scroll">
+        <section class="kpis" aria-live="polite">
+          <div class="kpi kpi-wide">
+            <label>Time to power</label>
+            <div class="big"><b id="k-ttp">–</b><small id="k-ttp-u"></small></div>
+          </div>
+          <div class="kpi"><label>Units</label><div class="big"><b id="k-units">–</b><small id="k-units-u"></small></div></div>
+          <div class="kpi"><label>Installed</label><div class="big"><b id="k-inst">–</b><small>MW</small></div></div>
+          <div class="kpi" id="kpi-firm"><label title="Capacity with the largest unit out of service">Firm (N-1)</label><div class="big"><b id="k-firm">–</b><small>MW</small></div></div>
+          <div class="kpi"><label>Pad area</label><div class="big"><b id="k-acres">–</b><small>acres</small></div></div>
+        </section>
+
+        <button id="btn-deploy" class="deploy">
+          <svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z" /></svg><span>Deploy</span>
+        </button>
+
+        <section class="ctl">
+          <div class="ctl-head"><label for="in-mw">Target load</label><output id="out-mw"><b>40</b> MW</output></div>
+          <input id="in-mw" type="range" min="5" max="150" step="1" value="40" />
+          <div class="range-scale"><span>5</span><span>150 MW</span></div>
+        </section>
+
+        <section class="ctl">
+          <div class="ctl-head"><label>Unit type</label><span class="hint" id="unit-hint"></span></div>
+          <div class="units" id="units" role="radiogroup" aria-label="Unit type"></div>
+        </section>
+
+        <section class="ctl two">
+          <div>
+            <div class="ctl-head"><label>Redundancy</label></div>
+            <div class="seg" id="seg-n1" role="radiogroup" aria-label="Redundancy">
+              <button data-v="0" role="radio">N</button>
+              <button data-v="1" role="radio">N+1</button>
+            </div>
+          </div>
+          <div>
+            <div class="ctl-head"><label for="in-derate">West Texas summer</label></div>
+            <label class="switch">
+              <input id="in-derate" type="checkbox" />
+              <span class="track"><i></i></span>
+              <span class="switch-text">−20% output</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="ctl">
+          <div class="ctl-head"><label>Site type</label></div>
+          <div class="seg grid" id="seg-site" role="radiogroup" aria-label="Site type"></div>
+        </section>
+
+        <p class="method">
+          Units = ⌈target ÷ site-rated unit output⌉, plus one for N+1. Data centers add battery storage at 20% of the load for 2 hours to ride through GPU load swings. Time to power = longest install time, crews working units in parallel, at most 4 units started per day.
+        </p>
+      </div>
+    </aside>
+
+    <div id="timeline" class="timeline">
+      <button id="btn-play" class="tl-btn primary" title="Play / pause (Space)" aria-label="Play">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" /></svg>
+        <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+      </button>
+      <div class="tl-main">
+        <div class="tl-top">
+          <span id="phase" class="phase">Ready to deploy</span>
+          <span class="clock"><small>T+</small><b id="clock">0</b><small id="clock-u">hrs</small></span>
+        </div>
+        <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Timeline" />
+      </div>
+      <button id="btn-replay" class="tl-btn" title="Replay" aria-label="Replay">
+        <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5" /><path d="M5 4v4h4" /></svg>
+      </button>
+      <button id="btn-skip" class="tl-btn" title="Skip to end" aria-label="Skip to end">
+        <svg viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z" /></svg>
+      </button>
+    </div>
+
+    <div id="status" class="status" data-state="off"><i></i><span id="status-text">Load offline</span></div>
+
+    <div id="card" class="card" hidden>
+      <button class="card-close" id="card-close" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+      <div class="card-kicker" id="card-kicker">Unit 1 of 3</div>
+      <h2 id="card-title">SMT130</h2>
+      <dl id="card-specs"></dl>
+      <p class="card-note" id="card-note"></p>
+    </div>
+
+    <div id="labels" class="labels" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status"></div>
+    <footer class="note">Illustrative layout. Not for construction.</footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

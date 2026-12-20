@@ -1,0 +1,6 @@
+node_modules/
+dist/
+video/.frames-*/
+# Large renders: regenerate with `npm run film`. The 720p copy is kept as a reference.
+video/bridge-power.mp4
+video/bridge-power-silent.mp4
