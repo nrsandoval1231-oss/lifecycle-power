@@ -1,0 +1,336 @@
+MISSION: Life Cycle Power — Flagship 3D Film V3
+
+Stop the current V2 production workflow. We are changing
+the creative direction and commercial objective.
+
+Preserve V2 on its existing branch. Create a new V3 branch
+using the best existing engineering and animation work.
+
+STRATEGIC DIRECTION
+
+Our audience already understands bridge power.
+
+They are data center developers, hyperscalers, electrical
+engineers, infrastructure executives and procurement teams
+evaluating competing power providers.
+
+They understand grid delays, natural gas generation,
+behind-the-meter power and temporary generation.
+
+Stop explaining why bridge power exists.
+
+The entire film must answer one question:
+
+WHY LIFE CYCLE POWER?
+
+We are selling LCP's engineering capabilities, deployment
+model, operational expertise, flexibility and execution.
+
+RESEARCH FIRST
+
+Before writing the screenplay, conduct a thorough review of:
+
+- LifeCyclePower.com
+- LCP equipment specifications and technical documentation
+- LCP's actual fleet and operating capabilities
+- Publicly documented deployments and experience
+- Aggreko, VoltaGrid, ProEnergy and other direct competitors
+- Data center power procurement requirements
+
+Identify genuine competitive advantages.
+
+Distinguish industry-standard capabilities from meaningful
+LCP differentiation.
+
+Investigate and validate:
+
+- 1.3+ GW fleet capacity
+- Multiple turbine manufacturers
+- High power density
+- Mobile turbine deployment
+- In-house turbine service and operations
+- Complete balance-of-plant integration
+- Modular capacity expansion
+- Utility-scale operating experience
+- Existing data center experience
+- Long-term operations and maintenance
+- Fuel flexibility and emissions capabilities
+- Equipment redeployment and commercial flexibility
+
+Never fabricate a competitive advantage, performance metric,
+customer relationship or technical guarantee.
+
+CREATIVE DIRECTION
+
+Keep the sophisticated, procedural, fully animated 3D
+engineering visualization.
+
+This is still a 3D explainer.
+
+Do not turn it into a slideshow, collection of animated
+text, dashboard, stock footage commercial or generic
+corporate presentation.
+
+The physical 3D environment must tell the story.
+
+Maintain the existing clean white architectural environment,
+LCP blue equipment, realistic industrial geometry and
+professional engineering aesthetic.
+
+Substantially elevate the rendering quality.
+
+Think premium industrial product launch combined with
+a technically sophisticated engineering visualization.
+
+PROPOSED STORYBOARD
+
+Target runtime: 90–120 seconds.
+
+SCENE 1 — THE DECISION
+
+Open with a cinematic aerial view of an enormous operating
+data center campus and a fully deployed LCP turbine plant.
+
+Start with the finished result.
+
+No introduction to grid delays.
+No educational timeline explaining bridge power.
+
+Suggested narration:
+
+"Choosing a power provider is about more than securing
+megawatts. It's about who can deliver them, operate them,
+and grow with you."
+
+SCENE 2 — ENGINEERED FOR YOUR SITE
+
+Transition into a detailed 3D site planning visualization.
+
+Show:
+- Actual customer load requirements
+- Available footprint
+- Gas infrastructure
+- Electrical interconnection
+- Equipment selection
+- Site-specific capacity and redundancy
+- Environmental and operating constraints
+
+Demonstrate how LCP engineers a solution around the customer.
+
+SCENE 3 — FLEET ADVANTAGE
+
+Create a cinematic 3D equipment lineup using accurate
+representations of LCP's actual turbine packages.
+
+Show different turbine sizes and configurations.
+
+Use exploded mechanical views, animated equipment details
+and dimensional comparisons.
+
+Demonstrate how fleet diversity enables matching equipment
+to specific project requirements.
+
+Explain why that flexibility matters commercially.
+
+SCENE 4 — POWER DENSITY
+
+Use an overhead engineering visualization to demonstrate
+the relationship between generation capacity and land use.
+
+Show equipment footprints, maintenance clearances,
+electrical infrastructure and usable site area.
+
+Quantify MW per acre only where defensible.
+
+If comparing technologies, use equivalent complete-site
+boundaries and documented assumptions.
+
+SCENE 5 — COMPLETE PLANT INTEGRATION
+
+Show LCP delivering an integrated power facility.
+
+Animate the coordinated installation of:
+
+- Mobile turbine-generators
+- Fuel conditioning
+- Gas distribution
+- Transformers
+- Medium-voltage switchgear
+- Protection and controls
+- Cabling
+- Battery storage where applicable
+- Customer electrical interface
+
+Use realistic installation sequencing and routing.
+
+The commercial message is integrated execution and
+accountability across the complete plant.
+
+SCENE 6 — SCALABILITY
+
+Start with one operating phase of a data center campus.
+
+Expand the campus and generation plant progressively.
+
+Example:
+
+25 MW → 50 MW → 100 MW → 200 MW
+
+Use technically valid configurations.
+
+Show additional generation blocks arriving and being
+integrated while existing phases remain operational,
+where technically supported.
+
+Demonstrate how LCP can align capacity deployment with
+the customer's construction and occupancy schedule.
+
+SCENE 7 — OPERATIONAL EXCELLENCE
+
+This is one of the most important scenes.
+
+Show what happens after commissioning.
+
+- Operating turbines
+- Plant monitoring
+- Maintenance planning
+- Equipment servicing
+- Redundancy
+- Load changes
+- Reserve capacity
+- Battery response where applicable
+
+Use a 3D cutaway or transparent equipment visualization
+to demonstrate mechanical and electrical operation.
+
+Illustrate a turbine becoming unavailable and show how
+the engineered system manages the event.
+
+Validate the operating assumptions before depicting
+continuous operation.
+
+Emphasize LCP's in-house service and operational expertise.
+
+SCENE 8 — LONG-TERM FLEXIBILITY
+
+Show multiple credible future scenarios:
+
+- Continued primary generation
+- Expansion
+- Transition to utility service
+- Backup generation where applicable
+- Equipment redeployment
+
+Demonstrate the commercial value of flexibility without
+making unsupported contractual promises.
+
+SCENE 9 — THE HERO SHOT
+
+End with a spectacular cinematic flyover of the completed,
+fully operational data center campus and LCP power plant.
+
+Transition from daylight into an elegant nighttime scene.
+
+Show architectural lighting, operating equipment,
+illuminated infrastructure and realistic atmosphere.
+
+Finish with the official Life Cycle Power brand.
+
+Develop a strong closing statement based on the
+competitive research.
+
+RENDERING QUALITY — MAJOR UPGRADE REQUIRED
+
+- Physically believable materials
+- Improved ambient occlusion
+- High-quality contact shadows
+- Realistic metallic surfaces
+- Detailed mechanical geometry
+- Accurate equipment proportions
+- Realistic wheels, trailers and coupling
+- Refined cable and pipeline routing
+- Detailed electrical infrastructure
+- Subtle turbine exhaust heat distortion
+- Cinematic camera acceleration and deceleration
+- Controlled depth of field
+- Professional lighting
+- Intentional close-ups
+- Smooth transitions
+- Restrained technical annotations
+
+Avoid cartoonish geometry, excessive glowing lines,
+oversized text cards and repetitive camera movements.
+
+Every camera movement must have a purpose.
+
+AUDIO
+
+Retain Derek as the preferred ElevenLabs voice.
+
+The existing narration is obsolete.
+
+Write a completely new script for an experienced,
+technically sophisticated audience.
+
+Use confident, concise, authoritative language.
+
+Avoid generic corporate marketing language.
+
+Develop the narration and visual timeline together.
+
+Do not spend ElevenLabs credits until the new screenplay
+has been approved.
+
+ENGINEERING QUALITY
+
+Preserve all applicable V2 fixes, including:
+
+- Forward-running demobilization
+- Vehicle articulation
+- Configuration-derived calculations
+- Parallel battery topology
+- Accurate terminology
+- Prepared-site deployment qualifications
+- Collision and clearance validation
+
+Use "data center" throughout.
+
+Preserve the interactive configurator.
+
+Evaluate whether Three.js can achieve the required
+rendering quality or whether a Blender/Cycles production
+rendering pipeline would materially improve the result.
+
+Recommend the best approach based on visual quality,
+available hardware and reproducibility.
+
+EXECUTION PLAN
+
+Phase 1 — Competitive research and positioning
+Phase 2 — Creative direction and screenplay
+Phase 3 — Detailed technical storyboard
+Phase 4 — Rendering quality development
+Phase 5 — Animation implementation
+Phase 6 — Narration and score integration
+Phase 7 — Full production rendering and QA
+
+FIRST DELIVERABLE
+
+Complete Phases 1–3 and create three high-quality rendered
+proof-of-concept frames:
+
+1. Hero aerial view of the operating power plant.
+2. Detailed turbine engineering close-up.
+3. Nighttime data center campus finale.
+
+Present the competitive findings, proposed narration,
+storyboard and rendered frames for approval before
+committing to the full production render.
+
+Do not merge, publish or replace existing approved assets.
+
+The objective is to make a sophisticated data center
+executive finish this film thinking:
+
+"I already knew I needed bridge power.
+Now I want Life Cycle Power to deliver it."
