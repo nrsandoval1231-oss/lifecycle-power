@@ -58,7 +58,7 @@ function buildOverlay(d) {
 
     <div class="f-flowhead"><div class="f-kicker">How it works</div><h3>From pipeline to data center</h3></div>
     <div class="f-chain">${d.chain
-      .map((c, i) => `<div class="f-node${c.branch ? ' f-branch' : ''}" data-i="${i}"><i>${i + 1}</i><span>${esc(c.text)}</span></div>`)
+      .map((c, i) => `<div class="f-node${c.branch ? ' f-branch' : ''}" data-i="${i}">${c.branch ? '' : `<i>${i + 1}</i>`}<span>${esc(c.text)}</span></div>`)
       .join('')}</div>
     <div class="f-pointer"><div class="f-ring"></div><div class="f-stem"></div><div class="f-plabel"><b></b><span></span></div></div>
 
@@ -320,14 +320,16 @@ export function setupFilm(ctx) {
   // ------------------------------------------------------------ camera ----
   const pose = (tgt, az, el, dist) => ({ tgt: tgt.clone(), az, el, dist });
   const k0 = { tgt: S.clone(), az: -0.55, el: 0.4, dist: 1.6 * R }; // = director's first keyframe
+  const powerCenter = pts.load.clone().lerp(pts.island, 0.48);
+  const flowCenter = S.clone().lerp(pts.plant, 0.17);
   const shots = [
     { t0: tA, t1: tB + 0.6, from: pose(pts.load, 0.95, 0.1, 0.95 * R), to: pose(pts.load, 0.62, 0.17, 0.62 * R) },
     { t0: tB, t1: tC + 0.6, from: pose(S, 0.35, 0.5, 1.55 * R), to: pose(S, 0.05, 0.55, 1.45 * R) },
     { t0: tC, t1: tD, from: pose(S, -0.2, 0.16, 1.25 * R), to: k0 },
     { t0: tD, t1: cue.setFleet, director: true },
     { t0: cue.setFleet, t1: cue.energize, director: true, cut: true },
-    { t0: cue.energize, t1: tE, from: pose(pts.load.clone().lerp(pts.island, 0.3), -0.5, 0.28, 0.74 * R), to: pose(pts.load, -0.4, 0.25, 0.7 * R) },
-    { t0: tE, t1: tF + 0.6, from: pose(S.clone().lerp(pts.island, 0.35), 0.3, 0.68, 1.3 * R), to: pose(S.clone().lerp(pts.island, 0.35), 0.06, 0.64, 1.22 * R) },
+    { t0: cue.energize, t1: tE, cut: true, from: pose(powerCenter, -0.5, 0.32, 0.98 * R), to: pose(pts.load, -0.4, 0.25, 0.73 * R) },
+    { t0: tE, t1: tF + 0.6, cut: true, from: pose(flowCenter, 0.3, 0.68, 1.5 * R), to: pose(S.clone().lerp(pts.island, 0.35), 0.06, 0.64, 1.22 * R) },
     { t0: tF, t1: tG + 0.6, from: pose(pts.island.clone().lerp(pts.plant, 0.45), -0.95, 0.22, 0.62 * R), to: pose(pts.island.clone().lerp(pts.plant, 0.45), -0.62, 0.27, 0.56 * R) },
     { t0: tG, t1: cue.prepare, from: pose(S.clone().lerp(subW, 0.3), 0.75, 0.32, 1.9 * R), to: pose(S.clone().lerp(subW, 0.3), 0.5, 0.4, 1.75 * R) },
     { t0: cue.prepare, t1: cue.convoy, cut: true, from: pose(heroP, -0.23, 0.17, Math.max(100, 0.23 * R)), to: pose(heroP, -0.12, 0.2, Math.max(100, 0.23 * R)) },
@@ -472,7 +474,7 @@ export function setupFilm(ctx) {
       ov.pointer.style.left = x.toFixed(1) + 'px';
       ov.pointer.style.top = y.toFixed(1) + 'px';
       ov.pointer.classList.toggle('f-ring-only', Boolean(batteryPointer));
-      ov.pointer.classList.toggle('below', y < Math.max(95, 330 * u));
+      ov.pointer.classList.toggle('below', y < Math.max(95, 465 * u));
       ov.pointer.classList.toggle('al', x < 300 * u);
       ov.pointer.classList.toggle('ar', x > vw - 300 * u);
       ov.pB.textContent = c.title;

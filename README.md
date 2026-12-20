@@ -111,7 +111,7 @@ Edits are written back into the URL as you type.
 
 The film uses the deterministic `window.film.renderAt(seconds)` interface.
 The release configuration is 100 MW, FT8, N+1 and no summer derating.
-`docs/film/v2-cues.json` contains the picture cues for the recovered Derek
+`src/film-v2-cues.json` contains the picture cues for the recovered Derek
 Take 2 stem and original ElevenLabs score. The mix script verifies both source
 files by SHA-256. It positions narration phrases at their original speed,
 preserves the score timing, and applies gain automation for intelligibility
@@ -131,7 +131,7 @@ node scripts/mix-film-v2.mjs \
   /absolute/path/to/LCP-V2-mix.m4a
 npm run film -- --mw 100 --unit FT8 --n1 --fps 30 --width 1920 --height 1080 \
   --master-audio /absolute/path/to/LCP-V2-mix.m4a \
-  --cue-sheet docs/film/v2-cues.json \
+  --cue-sheet src/film-v2-cues.json \
   --out video/bridge-power-v2.mp4 --mobile-out video/bridge-power-v2-720p.mp4
 ```
 

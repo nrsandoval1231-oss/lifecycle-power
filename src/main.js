@@ -160,7 +160,7 @@ function resize() {
   const h = window.innerHeight;
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
-  director.resize(w, h, ui.insets());
+  director.resize(w, h, FILM ? undefined : ui.insets());
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 300));

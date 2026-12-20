@@ -9,7 +9,7 @@ import { filmPowerRoutes } from '../src/film-power.js';
 
 const base = { mw: 100, unit: 'FT8', n1: true, derate: false, site: 'dc' };
 const cues = filmCues();
-const scoredCues = filmCues(JSON.parse(readFileSync(new URL('../docs/film/v2-cues.json', import.meta.url))));
+const scoredCues = filmCues(JSON.parse(readFileSync(new URL('../src/film-v2-cues.json', import.meta.url))));
 
 test('film capacity derives the full-load and outage values from each configured fleet', () => {
   const result = filmCapacity(computePlan(base));

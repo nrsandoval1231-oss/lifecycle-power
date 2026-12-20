@@ -455,7 +455,7 @@ html.film #labels, html.film #card, html.film #toast { display: none !important;
 #film .f-stem { position: absolute; left: calc(-1.5 * var(--px)); bottom: calc(22 * var(--px)); width: calc(3 * var(--px)); height: calc(90 * var(--px)); background: var(--cyan); }
 #film .f-plabel { position: absolute; left: 0; bottom: calc(112 * var(--px)); transform: translateX(-50%); white-space: nowrap; padding: calc(16 * var(--px)) calc(24 * var(--px));
   background: rgba(10, 20, 32, 0.9); color: #fff; border-radius: calc(14 * var(--px)); text-align: center; }
-#film .f-plabel b { display: block; font-size: calc(30 * var(--px)); font-weight: 800; }
+#film .f-plabel b { display: block; font-size: calc(38 * var(--px)); font-weight: 800; }
 #film .f-plabel span { font-size: calc(22 * var(--px)); color: #c9d6e1; font-weight: 500; }
 
 /* reliability cards */
@@ -531,6 +531,14 @@ html.film #labels, html.film #card, html.film #toast { display: none !important;
 #film .f-end { inset: 0; transform: none; background: #f7f9fb; display: grid; place-content: center; }
 #film .f-end h1 { font-size: clamp(38px, 7.5vw, 144px); }
 #film .f-end small { font-size: clamp(11px, 1.12vw, 22px); color: var(--ink2); }
+
+@media (orientation: landscape) and (max-width: 600px) {
+  #film .f-chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  #film .f-node { padding: 4px; font-size: 9px; }
+  #film .f-branch { width: auto; position: static; border-color: var(--cyan); }
+  #film .f-node::after, #film .f-branch::before { display: none; }
+  #film .f-plabel b { font-size: 10px; }
+}
 
 @media (orientation: portrait) {
   html.film { --px: max(0.38px, calc(100vw / 1300)); }

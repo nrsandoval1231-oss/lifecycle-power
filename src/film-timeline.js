@@ -1,35 +1,6 @@
-// Editorial cue positions based on the V2 brief. A recorder can supply
-// measured cues from the approved master through its cue-sheet option.
-export const FILM_CUES = Object.freeze({
-  gap: 4.4,
-  bridge: 12.6,
-  deploy: 18.4,
-  setFleet: 32.4,
-  connect: 36,
-  fuel: 40.8,
-  start: 43.5,
-  synchronize: 45.2,
-  energize: 46.7,
-  powered: 47.7,
-  flow: 49,
-  conditioning: 51.4,
-  generation: 53.8,
-  distribution: 57,
-  substation: 61,
-  delivery: 63,
-  reliability: 65,
-  battery: 68.3,
-  utility: 72,
-  gridOn: 75.3,
-  unload: 76,
-  shutdown: 77.3,
-  disconnect: 78.1,
-  prepare: 79.4,
-  convoy: 82.5,
-  clear: 84.5,
-  endCard: 85,
-  duration: 92.35,
-});
+import releaseCues from './film-v2-cues.json' with { type: 'json' };
+
+export const FILM_CUES = Object.freeze(releaseCues);
 
 export function filmCues(overrides = {}) {
   const keys = Object.keys(FILM_CUES);
