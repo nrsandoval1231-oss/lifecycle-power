@@ -20,7 +20,7 @@ const world = new World(canvas);
 const renderer = world.renderer;
 renderer.shadowMap.autoUpdate = false;
 const director = new Director(world, canvas);
-const decor = new SiteDecor(world);
+const decor = new SiteDecor(world, FILM);
 const plant = new Plant(world.site);
 const nets = new Networks(world.site);
 const dust = new Dust(world.site);
@@ -160,7 +160,7 @@ function resize() {
   const h = window.innerHeight;
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h, false);
-  director.resize(w, h, ui.insets());
+  director.resize(w, h, FILM ? undefined : ui.insets());
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 300));

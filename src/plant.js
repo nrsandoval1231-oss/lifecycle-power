@@ -183,8 +183,8 @@ export class Plant {
   }
 
   // skidT lets the balance of plant follow its own clock (the film runs it
-  // backwards while the customer substation stays put).
-  apply(t, time, skidT = t) {
+  // state independently from the installed skids).
+  apply(t, time, skidT = t, filmPose) {
     const plan = this.plan;
     const seq = this.seq;
     this.shimmerMat.uniforms.uTime.value = time;
@@ -193,7 +193,8 @@ export class Plant {
     const jobs = seq.jobs;
     for (let ji = 0; ji < jobs.length; ji++) {
       const j = jobs[ji];
-      jobState(j, t, st);
+      if (filmPose) filmPose.job(j, st);
+      else jobState(j, t, st);
       const parts = this.parts[j.ti];
       const u = j.unit;
       if (!st.visible) {
@@ -222,9 +223,10 @@ export class Plant {
           this.beacons.setMatrixAt(u, _a);
           if (t < ut.placed) _c.copy(C_OFF);
           else _c.copy(C_AMBER).lerp(C_GREEN, prog(t, ut.spool, ut.spool + 1));
+          if (filmPose) _c.multiplyScalar(filmPose.generation);
           this.beacons.setColorAt(u, _c);
           // heat shimmer above the stack
-          const sp = ease.smooth(prog(t, ut.spool, ut.spool + 1.6));
+          const sp = ease.smooth(prog(t, ut.spool, ut.spool + 1.6)) * (filmPose?.generation ?? 1);
           if (sp > 0.001 && st.raiseStack > 0.99) {
             const sc = this.stackComp;
             const sx = sc.explode;
@@ -259,7 +261,11 @@ export class Plant {
     for (const s of seq.skids) {
       const mesh = this.skidMeshes[s.type];
       const i = (idx[s.type] = (idx[s.type] ?? -1) + 1);
-      // the customer substation stays once built when the film reverses the plant
+      if (filmPose?.skidsClear && s.type !== 'custSub') {
+        mesh.setMatrixAt(i, HIDE);
+        continue;
+      }
+      // The customer substation stays throughout the utility handoff.
       const ts = s.type === 'custSub' && this.holdSub ? Math.max(skidT, s.t1 + 2) : skidT;
       if (ts < s.t0) {
         mesh.setMatrixAt(i, HIDE);

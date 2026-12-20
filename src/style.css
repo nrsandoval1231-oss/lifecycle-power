@@ -455,7 +455,7 @@ html.film #labels, html.film #card, html.film #toast { display: none !important;
 #film .f-stem { position: absolute; left: calc(-1.5 * var(--px)); bottom: calc(22 * var(--px)); width: calc(3 * var(--px)); height: calc(90 * var(--px)); background: var(--cyan); }
 #film .f-plabel { position: absolute; left: 0; bottom: calc(112 * var(--px)); transform: translateX(-50%); white-space: nowrap; padding: calc(16 * var(--px)) calc(24 * var(--px));
   background: rgba(10, 20, 32, 0.9); color: #fff; border-radius: calc(14 * var(--px)); text-align: center; }
-#film .f-plabel b { display: block; font-size: calc(30 * var(--px)); font-weight: 800; }
+#film .f-plabel b { display: block; font-size: calc(38 * var(--px)); font-weight: 800; }
 #film .f-plabel span { font-size: calc(22 * var(--px)); color: #c9d6e1; font-weight: 500; }
 
 /* reliability cards */
@@ -484,3 +484,92 @@ html.film #labels, html.film #card, html.film #toast { display: none !important;
 #film .f-pointer.below .f-plabel { bottom: auto; top: calc(112 * var(--px)); }
 #film .f-pointer.al .f-plabel { transform: translateX(calc(-40 * var(--px))); }
 #film .f-pointer.ar .f-plabel { transform: translateX(calc(-100% + 40 * var(--px))); }
+
+/* Film title-safe composition. The opening has its own opaque text field
+   so trees and rooftop units cannot compete with the headline. */
+#film .f-a {
+  inset: 5% 6% auto;
+  margin: 0;
+  width: max-content;
+  max-width: 88%;
+  padding: clamp(12px, 2vw, 38px) clamp(16px, 3vw, 57px);
+  background: #f7f9fb;
+  border-left: clamp(3px, .35vw, 7px) solid var(--blue);
+  text-align: left;
+}
+#film .f-a h2 { font-size: clamp(21px, 4.2vw, 81px); text-shadow: none; }
+#film .f-c { margin-top: 0; top: 7%; }
+#film .f-c h1 { font-size: clamp(44px, 7.4vw, 142px); }
+#film .f-c p { font-size: clamp(13px, 2.05vw, 40px); padding: 0 5%; }
+#film .f-chart {
+  left: 12%; right: 12%; top: 18%; width: auto; margin: 0;
+}
+#film .f-row { grid-template-columns: minmax(0, 28%) 1fr; gap: 2%; }
+#film .f-row label { font-size: clamp(12px, 1.8vw, 34px); }
+#film .f-row[data-r='0'] .f-val, #film .f-row[data-r='1'] .f-val {
+  left: auto; right: 2%; top: 50%; padding: .15em .35em;
+  background: #f6f8fa; color: var(--ink);
+  font-size: clamp(12px, 1.55vw, 30px);
+}
+#film .f-axis { margin-left: 30%; }
+#film .f-gap { left: 50%; width: 20%; }
+#film .f-gap-text { white-space: nowrap; font-size: clamp(10px, 1.3vw, 25px); }
+#film .f-src { font-size: clamp(10px, 1.05vw, 20px); }
+#film .f-stats { left: 5%; right: 5%; bottom: 6%; justify-content: center; }
+#film .f-stats > div { flex: 1; max-width: calc(330 * var(--px)); }
+#film .f-stats b { font-size: clamp(17px, 2.9vw, 56px); }
+#film .f-stats span { font-size: clamp(10px, 1.3vw, 25px); }
+#film .f-node { font-size: clamp(9px, 1.13vw, 22px); padding: calc(13 * var(--px)); }
+#film .f-branch {
+  width: calc((100% - 6 * 14 * var(--px)) / 7);
+  right: calc(2 * (100% - 6 * 14 * var(--px)) / 7 + 2 * 14 * var(--px));
+}
+#film .f-branch::before {
+  position: absolute; content: ''; left: 50%; top: 100%;
+  height: calc(18 * var(--px)); width: 2px; background: var(--cyan);
+}
+#film .f-end { inset: 0; transform: none; background: #f7f9fb; display: grid; place-content: center; }
+#film .f-end h1 { font-size: clamp(38px, 7.5vw, 144px); }
+#film .f-end small { font-size: clamp(11px, 1.12vw, 22px); color: var(--ink2); }
+
+@media (orientation: landscape) and (max-width: 600px) {
+  #film .f-chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  #film .f-node { padding: 4px; font-size: 9px; }
+  #film .f-branch { width: auto; position: static; border-color: var(--cyan); }
+  #film .f-node::after, #film .f-branch::before { display: none; }
+  #film .f-plabel b { font-size: 10px; }
+}
+
+@media (orientation: portrait) {
+  html.film { --px: max(0.38px, calc(100vw / 1300)); }
+  #film .f-chart { left: 7%; right: 7%; top: 29%; }
+  #film .f-chart .f-kicker { font-size: 18px; }
+  #film .f-row { height: 66px; grid-template-columns: 29% 1fr; }
+  #film .f-track { height: 28px; }
+  #film .f-axis span { font-size: 10px; }
+  #film .f-gap { top: 41px; height: 123px; }
+  #film .f-gap-text { transform: none; top: auto; bottom: 2px; left: 2px; }
+  #film .f-chapter { left: 5%; right: 5%; min-width: auto; max-width: none; }
+  #film .f-stats { display: grid; grid-template-columns: repeat(2, 1fr); }
+  #film .f-stats > div { max-width: none; }
+  #film .f-chain { left: 5%; right: 5%; display: grid; grid-template-columns: repeat(2, 1fr); }
+  #film .f-node { padding: 6px; font-size: 10px; }
+  #film .f-node::after, #film .f-branch::before { display: none; }
+  #film .f-branch { width: auto; position: static; }
+  #film .f-card { width: 90%; left: 5%; right: 5%; top: 58px; }
+  #film .f-card:last-child { top: auto; bottom: 42px; }
+  #film .f-cards { inset: 0; }
+  #film .f-plabel { white-space: normal; min-width: 104px; max-width: 45vw; }
+  #film .f-end p { font-size: 17px; }
+}
+
+#film .f-ring-only .f-stem, #film .f-ring-only .f-plabel { display: none; }
+
+/* Utility scene copy stays readable over the tractor and transmission line. */
+#film .f-g1 h2, #film .f-g2 h2 {
+  display: inline-block;
+  max-width: 88%;
+  padding: .2em .45em .24em;
+  background: #f7f9fb;
+  text-shadow: none;
+}

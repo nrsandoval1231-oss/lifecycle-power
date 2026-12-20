@@ -11,7 +11,7 @@ downloads and works offline once built.
 
 ## Run it
 
-Requires Node.js 18 or newer.
+Requires Node.js 20.19+ or 22.12+.
 
 ```bash
 npm install
@@ -107,46 +107,55 @@ Edits are written back into the URL as you type.
 - The panel button (H) hides the configurator for a clean full-screen view. On a
   phone the configurator is a bottom sheet: swipe it up for the controls.
 
-## Make the bridge-power video
+## Render Bridge Power Film V2
 
-`?film=1` turns the page into a scripted 90-second explainer: the power gap
-(data center build vs. grid connection), what bridge power is, the plant
-deploying chapter by chapter with a time-to-power clock, how power flows from
-pipeline to data hall, N+1 and battery storage, and the grid arriving while the
-bridge fleet rolls on. Every element is driven by one clock, so the recorder
-can pose any instant exactly.
+The film uses the deterministic `window.film.renderAt(seconds)` interface.
+The release configuration is 100 MW, FT8, N+1 and no summer derating.
+`src/film-v2-cues.json` contains the picture cues for the recovered Derek
+Take 2 stem and original ElevenLabs score. The mix script verifies both source
+files by SHA-256. It positions narration phrases at their original speed,
+preserves the score timing, and applies gain automation for intelligibility
+and the energization beat. See [the QA record](docs/film-v2-qa.md) for timing.
+
+Requires Node 20.19+ or 22.12+, npm, ffmpeg, ffprobe and Playwright with Chromium.
 
 ```bash
+npm install
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm test
 npm run build
-npm run film -- --customer "Acme AI" --mw 100 --unit FT8
+node scripts/mix-film-v2.mjs \
+  /absolute/path/to/LCP-Derek-Take-2-Narration.mp3 \
+  /absolute/path/to/LCP-Original-ElevenLabs-Score.mp3 \
+  /absolute/path/to/LCP-V2-mix.m4a
+npm run film -- --mw 100 --unit FT8 --n1 --fps 30 --width 1920 --height 1080 \
+  --master-audio /absolute/path/to/LCP-V2-mix.m4a \
+  --cue-sheet src/film-v2-cues.json \
+  --out video/bridge-power-v2.mp4 --mobile-out video/bridge-power-v2-720p.mp4
 ```
 
-This writes `video/bridge-power.mp4` (with a synthesized score) and
-`video/bridge-power-silent.mp4` (for adding your own voiceover or music).
-It needs ffmpeg on the PATH and Playwright (`npm i -D playwright` then
-`npx playwright install chromium` if it is not installed yet).
+The recorder takes the first audio track from the mixed M4A and copies its
+AAC packets into both exports. Add `--swiftshader` when rendering without a
+GPU. For a different master, supply its reviewed cue sheet in seconds from
+its start. The recorder uses the master track length for the ending.
+Pass `--silent` by itself for an unscored workprint, optionally with a cue
+sheet. Save approved audio outside Git.
 
 | Option | Default | Notes |
 |--------|---------|-------|
-| `--mw`, `--unit`, `--n1`, `--derate` | 100, FT8, off, off | Plant configuration. The site is always a data center. |
-| `--customer`, `--brand` | none, Life Cycle Power | End card text |
-| `--fps`, `--width`, `--height` | 30, 1920, 1080 | Output format. Try `--width 1080 --height 1920` only after checking framing. |
-| `--workers` | 3 | Parallel browsers. More is faster if you have the cores. |
-| `--out` | `video/bridge-power.mp4` | |
-| `--swiftshader` | off | Software WebGL, for machines without a GPU (slower) |
-| `--keep` | off | Keep the frame images |
+| `--mw`, `--unit`, `--n1`, `--derate` | 100, FT8, N+1 enabled, derate off | Film site is a data center. Use `--n1 0` for an N-only configuration. |
+| `--customer`, `--brand` | None, Life Cycle Power | End card text |
+| `--fps`, `--width`, `--height` | 30, 1920, 1080 | Dimensions must be even. The master composition targets 16:9. |
+| `--workers` | 3 | Parallel capture browsers |
+| `--swiftshader` | Off | Software WebGL for computers without a GPU |
+| `--keep` | Off | Keep this run's uniquely named frame directory |
+| `--silent` | Off | Export a workprint without audio |
 
-The score (`scripts/soundtrack.mjs`) is generated in code from the film's
-own timeline marks, so the hits land on the reveals whatever the plant size.
-No samples are used, so it is free to use anywhere.
-
-You can preview the film in a browser at `/?film=1` and pose it from the
-console with `film.renderAt(seconds)`; `film.marks` lists the scene times.
-Timeline, copy and camera moves are in `src/film.js`.
-
-The power-gap chart uses typical U.S. timelines (data center build 18 to
-24 months; grid interconnection 4 to 7 years, FTI Consulting). Check them
-against your own market before showing the film externally.
+Use `LCP_CHROMIUM` to select an installed Chromium binary if needed. The
+checked-in `video/bridge-power-720p.mp4` remains the original synthesized
+reference. It contains neither approved Derek narration nor the approved score.
+See [the V2 QA and approval notes](docs/film-v2-qa.md).
 
 ## How the numbers are calculated
 
@@ -183,7 +192,8 @@ columns of units facing a shared lane.
 | `src/world.js` | Studio floor and lighting, or terrain, sky, sun, road and scenery |
 | `src/camera.js` | Choreographed camera, orbit controls, plan view |
 | `src/film.js` | The `?film=1` explainer: timeline, overlays, camera shots, utility line |
-| `scripts/render-film.mjs`, `scripts/soundtrack.mjs` | Frame-exact MP4 recorder and the synthesized score |
+| `src/film-timeline.js`, `scripts/render-film.mjs` | Cue validation, deterministic capture and approved audio mux |
+| `scripts/soundtrack.mjs` | Legacy synthesized reference score generator |
 | `src/ui.js`, `src/style.css` | Configurator, timeline, cards, URL state |
 
 ## Performance notes
