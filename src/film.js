@@ -13,6 +13,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clockHours, prog } from './sequence.js';
+import { buildFilmPower, filmPowerRoutes } from './film-power.js';
+import { deploymentTime, filmCapacity, filmCues } from './film-timeline.js';
+import { buildDemobilization, demobilizationJobState, filmArrivalState } from './demobilization.js';
 import { formatDuration, SITE_TYPES } from './plan.js';
 
 const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -43,24 +46,24 @@ function buildOverlay(d) {
       <div class="f-row" data-r="0"><label>Build the data center</label><div class="f-track"><i class="f-bar f-bar-dc"></i><span class="f-val">18–24 months</span></div></div>
       <div class="f-row" data-r="1"><label>Connect it to the grid</label><div class="f-track"><i class="f-bar f-bar-grid"></i><i class="f-bar f-bar-grid2"></i><span class="f-val">4–7 years</span></div></div>
       <div class="f-axis">${[0, 1, 2, 3, 4, 5, 6, 7].map((y) => `<span style="left:${(y / 7) * 100}%">${y}${y === 7 ? ' yrs' : ''}</span>`).join('')}</div>
-      <div class="f-gap"><div class="f-gap-band"></div><div class="f-gap-text">Years with a finished building<br />and no power</div></div>
-      <div class="f-src">Typical U.S. timelines. Source: FTI Consulting, 2026.</div>
+      <div class="f-gap"><div class="f-gap-band"></div><div class="f-gap-text">Illustrative power gap</div></div>
+      <div class="f-src">Illustrative planning ranges. Source and site applicability pending verification.</div>
     </div>
 
-    <div class="f-hero f-c"><div class="f-kicker">The answer</div><h1>Bridge power</h1><p>On-site gas turbines that power the data center now,<br />and step aside when the grid arrives.</p></div>
+    <div class="f-hero f-c"><div class="f-kicker">The answer</div><h1>Bridge power</h1><p>On-site generation for an illustrative <strong>${esc(d.demand)} MW</strong> customer requirement.</p></div>
 
     <div class="f-chapter"><div class="f-num"></div><div class="f-ch-body"><h3></h3><p></p></div><div class="f-ch-bar"><i></i></div></div>
-    <div class="f-clock"><label>Time to power</label><div><b></b><small></small></div></div>
+    <div class="f-clock"><label>Prepared-site installation</label><div><b></b><small></small></div></div>
     <div class="f-stats"></div>
 
-    <div class="f-flowhead"><div class="f-kicker">How it works</div><h3>From pipeline to data hall</h3></div>
+    <div class="f-flowhead"><div class="f-kicker">How it works</div><h3>From pipeline to data center</h3></div>
     <div class="f-chain">${d.chain
       .map((c, i) => `<div class="f-node${c.branch ? ' f-branch' : ''}" data-i="${i}"><i>${i + 1}</i><span>${esc(c.text)}</span></div>`)
       .join('')}</div>
     <div class="f-pointer"><div class="f-ring"></div><div class="f-stem"></div><div class="f-plabel"><b></b><span></span></div></div>
 
     <div class="f-cards">
-      <div class="f-card"><div class="f-kicker">Reliability</div><h4>N+1 redundancy</h4><p>${esc(d.n1Line)}</p></div>
+      <div class="f-card"><div class="f-kicker">Reliability</div><h4>${esc(d.reliabilityTitle)}</h4><p>${esc(d.n1Line)}</p></div>
       <div class="f-card"><div class="f-kicker">Power quality</div><h4>Battery storage</h4><p>${esc(d.bessLine)}</p></div>
     </div>
 
@@ -246,7 +249,8 @@ export function setupFilm(ctx) {
   const T = seq.T;
   const o = L.offset;
   const W = (x, y, z) => new THREE.Vector3(x + o.x, y, z + o.z);
-  const R = director.R;
+  const fullWidthShot = Math.min(1.9, Math.max(1, 1.3 / director.persp.aspect));
+  const R = director.R * fullWidthShot;
   const S = director.S.clone();
   const pts = director.pts;
   const bessC = L.bop.bess.length
@@ -256,56 +260,57 @@ export function setupFilm(ctx) {
   plant.holdSub = true;
 
   const short = (SITE_TYPES.find((s) => s.id === cfg.site) || SITE_TYPES[0]).short;
-  const fmtMW = (v) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
-  const ttp = formatDuration(plan.hours);
+  const capacity = filmCapacity(plan);
   const chain = [
     { text: 'Gas pipeline', title: 'Gas pipeline tap', line: 'Fuel arrives from the nearby pipeline.', pos: W(L.gas.entry.x, 8, L.gas.entry.z) },
     { text: 'Fuel conditioning', title: 'Fuel gas conditioning', line: 'Gas is metered, filtered and heated.', pos: W(L.gas.skid.x, 10, L.gas.skid.z) },
-    { text: 'Turbine-generators', title: `${plan.unit.name} turbine-generators`, line: `${plan.count} mobile units make ${fmtMW(plan.installedMW)} MW.`, pos: pts.plant.clone().setY(20) },
+    { text: 'Turbine-generators', title: `${plan.unit.name} turbine-generators`, line: `${plan.count} mobile units provide ${capacity.installed} MW ${capacity.basis}.`, pos: pts.plant.clone().setY(20) },
     { text: 'Step-up transformers', title: 'Step-up transformers', line: 'Voltage is raised for distribution.', pos: W(L.island.transformers[0].x, 10, L.island.transformers[0].z) },
     { text: 'Switchgear', title: 'Medium-voltage switchgear', line: 'Collects every unit onto one bus.', pos: W(L.island.switchgear[0].x, 10, L.island.switchgear[0].z) },
-    { text: short, title: short, line: 'Delivered to the customer substation.', pos: pts.load.clone().setY(30) },
+    ...(L.custSub ? [{ text: 'Customer substation', title: 'Customer substation', line: 'The customer point of delivery.', pos: subW.clone().setY(24) }] : []),
+    { text: short, title: short, line: 'Receives power from the site distribution system.', pos: pts.load.clone().setY(30) },
   ];
   if (L.bop.bess.length) {
-    chain.push({ text: 'Battery storage', title: `Battery storage · ${L.bop.bessMW} MW`, line: 'Absorbs fast GPU load swings.', pos: bessC.clone().setY(10), branch: true });
+    chain.push({ text: 'Battery storage', title: `Battery storage · ${L.bop.bessMW} MW`, line: 'Parallel resource on the electrical bus.', pos: bessC.clone().setY(10), branch: true });
   }
   const ov = buildOverlay({
     brand: cfg.brand || 'Life Cycle Power',
     customer: cfg.customer,
     loadShort: short,
     chain,
-    n1Line: `${plan.count} units where ${plan.nBase} carry the load. If one trips, the ${short.toLowerCase()} stays up.`,
+    demand: capacity.demand,
+    reliabilityTitle: capacity.reliabilityTitle,
+    n1Line: capacity.reliabilityLine,
     bessLine: L.bop.bess.length
-      ? `${L.bop.bessMW} MW / ${L.bop.bessMWh} MWh rides through sudden GPU load swings while the turbines follow.`
-      : 'Rides through sudden load swings while the turbines follow.',
+      ? `${L.bop.bessMW} MW power · ${L.bop.bessMWh} MWh energy. Illustrative transient support on the distribution bus.`
+      : '',
   });
-  ov.stats.innerHTML = `<div><b>${fmtMW(plan.installedMW)}</b><span>MW installed</span></div><div><b>${fmtMW(plan.firmMW)}</b><span>MW firm (N+1)</span></div><div><b>${ttp.value}</b><span>${ttp.unit} to power</span></div>`;
+  ov.stats.innerHTML = `<div><b>${capacity.demand}</b><span>MW customer demand</span></div><div><b>${capacity.fleet}</b><span>MW turbine-generators</span></div><div><b>${capacity.installed}</b><span>MW installed · ${capacity.basis}</span></div><div><b>${capacity.remaining}</b><span>MW with one unavailable</span></div>`;
 
+  const powerDiagram = buildFilmPower(world.site, filmPowerRoutes(plan));
   const line = L.custSub ? buildUtilityLine(L) : null;
   if (line) world.site.add(line.group);
 
   // ---------------------------------------------------------- timeline ----
   const tA = 0;
-  const tB = 4.4;
-  const tC = 12.6;
-  const tD = 18.4;
-  const dLen = T.load[1] + 1.4;
-  const tE = tD + dLen;
-  const eLen = 3 + chain.length * 1.75 + 1;
-  const tF = tE + eLen;
-  const tG = tF + 6.5;
-  const tH = tG + 13.5;
-  const duration = tH + 7.5;
+  const cue = filmCues(window.lcpFilmCueOverrides);
+  const { gap: tB, bridge: tC, deploy: tD, flow: tE, reliability: tF, utility: tG, endCard: tH, duration } = cue;
+  const demob = buildDemobilization(seq, L);
+  const hero = demob.hero;
+  const heroP = W(hero.cx, 10, hero.cz);
+  const roadP = W(demob.east - 80, 5, demob.roadZ);
+  const mainChain = chain.filter((node) => !node.branch);
+  const stepDuration = (tF - tE - 1.2) / mainChain.length;
 
   // chapters, on the deploy clock
   const firstPlaced = Math.min(...seq.jobs.map((j) => j.tPlaced));
   const chapters = [
-    { a: 0.2, b: firstPlaced - 0.6, h: 'Roll in', p: 'Trailer-mounted turbine-generators arrive by road.' },
-    { a: firstPlaced - 0.6, b: T.skids[0], h: 'Set up', p: `Landing gear down, stacks up. Each ${plan.unit.name} installs in ${plan.unit.installLabel}.` },
-    { a: T.skids[0], b: T.gas[0], h: 'Connect', p: 'Transformers, switchgear and battery storage are set beside the units.' },
+    { a: 0.2, b: firstPlaced - 0.6, h: 'Roll in', p: 'A trailer-mounted turbine-generator arrives by road.' },
+    { a: firstPlaced - 0.6, b: T.skids[0], h: 'Set up', p: `Positioning and setup for the ${plan.unit.name} fleet on a prepared site.` },
+    { a: T.skids[0], b: T.gas[0], h: 'Connect', p: 'Site equipment is positioned for fuel and electrical connection.' },
     { a: T.gas[0], b: T.spool[0], h: 'Fuel', p: 'Pipeline gas is conditioned and piped to every unit.' },
-    { a: T.spool[0], b: T.load[0], h: 'Start', p: 'The turbines spin up and synchronize.' },
-    { a: T.load[0], b: dLen, h: 'Power', p: `The ${short.toLowerCase()} is online.` },
+    { a: T.spool[0], b: T.load[0], h: 'Start', p: 'The turbines spin up and prepare to synchronize.' },
+    { a: T.load[0], b: T.end, h: 'Power', p: `The ${short.toLowerCase()} is online.` },
   ];
 
   // ------------------------------------------------------------ camera ----
@@ -315,10 +320,15 @@ export function setupFilm(ctx) {
     { t0: tA, t1: tB + 0.6, from: pose(pts.load, 0.95, 0.1, 0.95 * R), to: pose(pts.load, 0.62, 0.17, 0.62 * R) },
     { t0: tB, t1: tC + 0.6, from: pose(S, 0.35, 0.5, 1.55 * R), to: pose(S, 0.05, 0.55, 1.45 * R) },
     { t0: tC, t1: tD, from: pose(S, -0.2, 0.16, 1.25 * R), to: k0 },
-    { t0: tD, t1: tE + 0.8, director: true },
+    { t0: tD, t1: cue.setFleet, director: true },
+    { t0: cue.setFleet, t1: cue.energize, director: true, cut: true },
+    { t0: cue.energize, t1: tE, from: pose(pts.load.clone().lerp(pts.island, 0.3), -0.5, 0.28, 0.74 * R), to: pose(pts.load, -0.4, 0.25, 0.7 * R) },
     { t0: tE, t1: tF + 0.6, from: pose(S.clone().lerp(pts.island, 0.35), 0.3, 0.68, 1.3 * R), to: pose(S.clone().lerp(pts.island, 0.35), 0.06, 0.64, 1.22 * R) },
     { t0: tF, t1: tG + 0.6, from: pose(pts.island.clone().lerp(pts.plant, 0.45), -0.95, 0.22, 0.62 * R), to: pose(pts.island.clone().lerp(pts.plant, 0.45), -0.62, 0.27, 0.56 * R) },
-    { t0: tG, t1: tH + 0.6, from: pose(S.clone().lerp(subW, 0.3), 0.75, 0.32, 1.9 * R), to: pose(S.clone().lerp(subW, 0.3), 0.5, 0.4, 1.75 * R) },
+    { t0: tG, t1: cue.prepare, from: pose(S.clone().lerp(subW, 0.3), 0.75, 0.32, 1.9 * R), to: pose(S.clone().lerp(subW, 0.3), 0.5, 0.4, 1.75 * R) },
+    { t0: cue.prepare, t1: cue.convoy, cut: true, from: pose(heroP, -0.23, 0.17, Math.max(100, 0.23 * R)), to: pose(heroP, -0.12, 0.2, Math.max(100, 0.23 * R)) },
+    { t0: cue.convoy, t1: cue.clear, cut: true, from: pose(roadP, 0.42, 0.28, 0.72 * R), to: pose(roadP.clone().add(new THREE.Vector3(110, 0, 0)), 0.24, 0.29, 0.72 * R) },
+    { t0: cue.clear, t1: tH, cut: true, from: pose(S, 0.54, 0.48, 1.65 * R), to: pose(S, 0.54, 0.48, 1.65 * R) },
     { t0: tH, t1: duration, from: pose(S, 0.12, 0.42, 1.8 * R), to: pose(S, 0.02, 0.5, 1.9 * R) },
   ];
   const BL = 1.4; // blend between shots
@@ -328,7 +338,7 @@ export function setupFilm(ctx) {
   const _t2 = new THREE.Vector3();
   function shotPose(sh, t, outP, outT) {
     if (sh.director) {
-      director._hermite(Math.max(0, t - tD), outP, outT);
+      director._hermite(deploymentTime(t, seq, cue), outP, outT);
       return;
     }
     const k = inOut((t - sh.t0) / (sh.t1 - sh.t0));
@@ -336,17 +346,15 @@ export function setupFilm(ctx) {
     sph(outT, lerp(sh.from.az, sh.to.az, k), lerp(sh.from.el, sh.to.el, k), lerp(sh.from.dist, sh.to.dist, k), outP);
   }
   function cameraAt(t) {
-    let i = shots.findIndex((s) => t < s.t1);
-    if (i < 0) i = shots.length - 1;
-    // the active shot is the last one that has started
-    while (i + 1 < shots.length && t >= shots[i + 1].t0 + BL) i++;
-    shotPose(shots[i], t, _p, _t);
-    const nx = shots[i + 1];
-    if (nx && t > nx.t0) {
-      const w = smooth((t - nx.t0) / BL);
-      shotPose(nx, t, _p2, _t2);
-      _p.lerp(_p2, w);
-      _t.lerp(_t2, w);
+    let i = shots.findLastIndex((shot) => t >= shot.t0);
+    if (i < 0) i = 0;
+    const current = shots[i];
+    shotPose(current, t, _p, _t);
+    if (i && !current.cut && t < current.t0 + BL) {
+      shotPose(shots[i - 1], t, _p2, _t2);
+      const w = smooth((t - current.t0) / BL);
+      _p.lerp(_p2, 1 - w);
+      _t.lerp(_t2, 1 - w);
     }
     const cam = director.persp;
     cam.position.copy(_p);
@@ -355,30 +363,38 @@ export function setupFilm(ctx) {
   }
 
   // ------------------------------------------------------------- scene ----
+  let lastShadowPose;
   function sceneAt(t) {
-    let st = 0;
-    let power = 0;
-    let flow = false;
-    if (t < tD) st = 0;
-    else if (t < tE) {
-      st = t - tD;
-      power = prog(st, T.load[0], T.load[1]);
-    } else if (t < tG + 5.6) {
-      st = T.end;
-      power = 1;
-      flow = t < tF + 1;
-    } else {
-      // the utility is in; the plant shuts down and leaves, fast-forwarded
-      const k = inOut(prog(t, tG + 5.6, tH + 1.2));
-      st = lerp(T.spool[1], T.haul0 - 0.5, k);
-      power = 1;
+    const st = deploymentTime(t, seq, cue);
+    const tPower = prog(t, cue.energize, cue.powered);
+    const generation = 1 - smooth(prog(t, cue.unload, cue.shutdown));
+    const filmPose = t >= cue.unload ? {
+      job: (job, result) => demobilizationJobState(job, demob, cue, t, result),
+      generation,
+      skidsClear: t >= cue.clear,
+    } : {
+      job: (job, result) => filmArrivalState(job, hero, seq, cue, st, t, result),
+      generation: 1,
+    };
+    plant.apply(st, t, st, filmPose);
+    // The directional shadow camera is fixed. Reuse its map only when
+    // all shadow casters are at the same static pose, even after a seek.
+    const shadowPose = t < cue.deploy ? 'bare'
+      : t >= cue.flow && t < cue.utility ? 'operating'
+      : t >= cue.clear ? 'cleared' : t;
+    if (shadowPose !== lastShadowPose) {
+      renderer.shadowMap.needsUpdate = true;
+      lastShadowPose = shadowPose;
     }
-    plant.apply(st, t);
-    renderer.shadowMap.needsUpdate = true;
     dust.update(plant.dust, renderer.domElement.height, t);
-    nets.update(seq, st, flow, t, renderer.domElement.height);
-    decor.load.setPower(power, t);
-    if (line) line.set(inOut(prog(t, tG + 0.4, tG + 5.0)), smooth(prog(t, tG + 3.6, tG + 5.2)));
+    const flow = t >= cue.energize && t < cue.reliability;
+    nets.update(seq, st, flow, t, renderer.domElement.height, false);
+    if (nets.cabMesh) nets.cabMesh.visible = false;
+    powerDiagram.update(t, cue);
+    if (t >= cue.disconnect) nets.group.visible = false;
+    else nets.group.visible = true;
+    decor.load.setPower(tPower, t);
+    if (line) line.set(inOut(prog(t, cue.utility, cue.gridOn)), smooth(prog(t, cue.gridOn, cue.unload)));
     return st;
   }
 
@@ -387,7 +403,7 @@ export function setupFilm(ctx) {
   function overlayAt(t, st) {
     const vw = window.innerWidth;
     const u = vw / 1920;
-    show(ov.wash, Math.max(fade(t, tB, tC + 0.2, 0.7, 0.8) * 0.72, fade(t, -1, 3.8, 0.1, 1.2) * 0.35, fade(t, tH - 0.2, duration + 1, 1.0, 0.1) * 0.9));
+    show(ov.wash, Math.max(fade(t, tB, tC + 0.2, 0.7, 0.8) * 0.72, fade(t, -1, 3.8, 0.1, 1.2) * 0.1, fade(t, tH - 0.2, duration + 1, 0.7, 0.1)));
     show(ov.bug, fade(t, tD + 0.5, tH - 0.3, 0.8, 0.6));
     // act 0
     show(ov.a, fade(t, 0.5, tB - 0.1, 0.8, 0.6), 24 * u);
@@ -413,7 +429,7 @@ export function setupFilm(ctx) {
     // chapters
     let ch = -1;
     if (t >= tD && t < tE + 0.2) ch = chapters.findIndex((c) => st >= c.a && st < c.b);
-    const chO = fade(t, tD + 0.3, tE + 0.2, 0.5, 0.5);
+    const chO = fade(t, tD + 0.3, cue.energize + 0.3, 0.5, 0.5);
     if (ch >= 0) {
       const c = chapters[ch];
       const local = Math.min(fade(st, c.a, c.b, 0.35, 0.3), 1);
@@ -426,43 +442,48 @@ export function setupFilm(ctx) {
     // clock + final stats
     show(ov.clock, fade(t, tD + 0.8, tE + 0.6, 0.6, 0.5));
     if (t >= tD) {
-      const h = clockHours(seq, plan, Math.min(st, T.end));
+      const h = clockHours(seq, plan, st);
       const d = formatDuration(Math.max(0, h));
       ov.clockV.textContent = 'T+ ' + d.value;
       ov.clockU.textContent = d.unit;
     }
-    show(ov.stats, fade(t, tD + T.load[1] - 0.4, tE + 0.4, 0.6, 0.5), 22 * u);
+    show(ov.stats, fade(t, cue.energize + 0.1, tE + 0.3, 0.6, 0.5), 22 * u);
     // flow chain
     const fo = fade(t, tE + 0.2, tF + 0.4, 0.6, 0.6);
     show(ov.flowhead, fo, 20 * u);
     show(ov.chain, fo, 20 * u);
-    const step = Math.floor((t - tE - 2.2) / 1.75);
+    const step = Math.floor((t - tE - 0.65) / stepDuration);
     ov.nodes.forEach((n, i) => {
-      n.classList.toggle('on', i <= step);
-      n.classList.toggle('cur', i === step);
+      n.classList.toggle('on', chain[i].branch ? step >= 4 : i <= step);
+      n.classList.toggle('cur', !chain[i].branch && i === step);
     });
-    if (fo > 0 && step >= 0 && step < chain.length) {
-      const c = chain[step];
+    const battery = chain.find((node) => node.branch);
+    const powerPointer = fo > 0 && step >= 0 && step < mainChain.length;
+    const batteryPointer = battery ? fade(t, cue.battery, tG - 0.15, 0.45, 0.45) : 0;
+    if (powerPointer || batteryPointer) {
+      const c = batteryPointer ? battery : mainChain[step];
       _s.copy(c.pos).project(director.persp);
       const x = (_s.x * 0.5 + 0.5) * vw;
       const y = (-_s.y * 0.5 + 0.5) * window.innerHeight;
       ov.pointer.style.left = x.toFixed(1) + 'px';
       ov.pointer.style.top = y.toFixed(1) + 'px';
-      ov.pointer.classList.toggle('below', y < 330 * u);
+      ov.pointer.classList.toggle('f-ring-only', Boolean(batteryPointer));
+      ov.pointer.classList.toggle('below', y < Math.max(95, 330 * u));
       ov.pointer.classList.toggle('al', x < 300 * u);
       ov.pointer.classList.toggle('ar', x > vw - 300 * u);
       ov.pB.textContent = c.title;
       ov.pS.textContent = c.line;
-      const lt = t - tE - 2.2 - step * 1.75;
-      show(ov.pointer, fo * Math.min(smooth(lt / 0.3), smooth((1.75 - lt) / 0.25)));
+      const lt = t - tE - 0.65 - step * stepDuration;
+      const inView = _s.z > -1 && _s.z < 1 && x > 22 && x < vw - 22 && y > 44 && y < window.innerHeight * 0.78;
+      show(ov.pointer, inView ? batteryPointer || fo * Math.min(smooth(lt / 0.18), smooth((stepDuration - lt) / 0.18)) : 0);
     } else show(ov.pointer, 0);
     // reliability cards
     show(ov.cards[0], fade(t, tF + 0.3, tG + 0.2, 0.6, 0.5), 24 * u);
-    show(ov.cards[1], fade(t, tF + 1.3, tG + 0.2, 0.6, 0.5), 24 * u);
+    show(ov.cards[1], L.bop.bess.length ? fade(t, cue.battery, tG + 0.2, 0.6, 0.5) : 0, 24 * u);
     // the bridge ends
-    show(ov.g1, fade(t, tG + 0.4, tG + 5.6, 0.7, 0.6), 22 * u);
-    show(ov.g2, fade(t, tG + 6.0, tH + 0.4, 0.7, 0.6), 22 * u);
-    show(ov.pill, fade(t, tG + 4.8, tH + 0.2, 0.5, 0.5));
+    show(ov.g1, fade(t, tG + 0.25, cue.unload, 0.7, 0.6), 22 * u);
+    show(ov.g2, fade(t, cue.prepare, tH + 0.2, 0.7, 0.6), 22 * u);
+    show(ov.pill, fade(t, cue.gridOn, tH + 0.2, 0.5, 0.5));
     // end card
     show(ov.end, fade(t, tH + 0.4, duration + 1, 0.9, 0.1), 26 * u);
     show(ov.fadeout, smooth(prog(t, duration - 0.6, duration)));
@@ -476,8 +497,8 @@ export function setupFilm(ctx) {
   }
 
   // markers for the soundtrack and the recorder
-  const marks = { tB, tC, tD, tE, tF, tG, tH, duration, power: tD + T.load[0], powered: tD + T.load[1], gridOn: tG + 5.0 };
-  window.film = { duration, marks, renderAt, ready: true };
+  const marks = { tB, tC, tD, tE, tF, tG, tH, duration, power: cue.energize, powered: cue.powered, gridOn: cue.gridOn };
+  window.film = { duration, marks, cues: cue, renderAt, ready: true };
   renderAt(0);
   return window.film;
 }

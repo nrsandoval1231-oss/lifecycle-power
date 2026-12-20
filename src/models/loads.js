@@ -49,7 +49,7 @@ function newParts() {
   return { solid: new GeoBuilder(), cool: new GeoBuilder(), warm: new GeoBuilder() };
 }
 
-function dataCenter(fp) {
+function dataCenter(fp, film) {
   const g = new THREE.Group();
   const p = newParts();
   const { sx, sz } = fp;
@@ -78,6 +78,7 @@ function dataCenter(fp) {
   p.warm.box(36, 12, 0.4, cx - hx / 2 + 26, 7.6, hz / 2 + 14.2, '#000');
   p.warm.box(0.4, 12, 10, cx - hx / 2 + 6.2, 7.6, hz / 2 + 7, '#000');
   // rooftop chillers
+  const fans = [];
   const rows = Math.max(2, Math.floor((hz - 20) / 18));
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < 3; c++) {
@@ -86,6 +87,7 @@ function dataCenter(fp) {
       s.block(12, 4.5, 8, x, H + 0.6, z, '#b9c0c5');
       s.cyl(2.3, 0.4, x - 3, H + 5.3, z, COL.dark, 'y', 14);
       s.cyl(2.3, 0.4, x + 3, H + 5.3, z, COL.dark, 'y', 14);
+      if (film) fans.push([x - 3, H + 5.56, z], [x + 3, H + 5.56, z]);
     }
   }
   // utility yard on the plant side
@@ -97,7 +99,27 @@ function dataCenter(fp) {
   for (let i = 0; i < 4; i++) p.warm.box(0.3, 9, 9, cx + hx / 2 + 0.5, 5.4, -hz / 2 + 25 + i * 14, '#000');
   // parking stripes
   for (let i = 0; i < 12; i++) s.box(0.5, 0.05, 16, cx - hx / 2 + 60 + i * 9, 0.64, hz / 2 + 16, '#f1f1ea');
-  return finish(g, p, lightMats(), [cx - hx / 2 + 10, H + 6, -hz / 2 + 10], { coolK: 2.2, warmK: 1.6 });
+  const onPower = film ? addCoolingFans(g, fans) : undefined;
+  return finish(g, p, lightMats(), [cx - hx / 2 + 10, H + 6, -hz / 2 + 10], { coolK: 2.2, warmK: 1.6, onPower });
+}
+
+function addCoolingFans(group, fans) {
+  const blade = new GeoBuilder();
+  for (let i = 0; i < 5; i++) {
+    const a = (Math.PI * 2 * i) / 5;
+    blade.box(1.55, 0.13, 0.32, Math.cos(a) * 0.99, 0, -Math.sin(a) * 0.99, '#9eaeb7', [0, a + 0.14, 0]);
+  }
+  const rotors = new THREE.InstancedMesh(blade.build(), propMaterial(), fans.length);
+  rotors.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  group.add(rotors);
+  const matrix = new THREE.Matrix4();
+  return (power, time) => {
+    for (let i = 0; i < fans.length; i++) {
+      matrix.makeRotationY(i * 0.63 + power * time * 8).setPosition(...fans[i]);
+      rotors.setMatrixAt(i, matrix);
+    }
+    rotors.instanceMatrix.needsUpdate = true;
+  };
 }
 
 function fracSpread(fp) {
@@ -246,7 +268,7 @@ function substation(fp, mw) {
   return finish(g, p, lightMats(), [-80, 18, 70], { coolK: 1.3 });
 }
 
-export function buildLoad(type, fp, mw) {
+export function buildLoad(type, fp, mw, film = false) {
   switch (type) {
     case 'frac':
       return fracSpread(fp, mw);
@@ -255,6 +277,6 @@ export function buildLoad(type, fp, mw) {
     case 'sub':
       return substation(fp, mw);
     default:
-      return dataCenter(fp, mw);
+      return dataCenter(fp, film);
   }
 }

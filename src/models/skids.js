@@ -157,7 +157,7 @@ export function buildBlackStart() {
   return b.build();
 }
 
-// Customer substation at the data hall: fenced yard, two transformers, a
+// Customer substation at the data center: fenced yard, two transformers, a
 // switchgear house and a dead-end structure where the utility line will land.
 export function buildCustomerSub() {
   const b = new GeoBuilder();

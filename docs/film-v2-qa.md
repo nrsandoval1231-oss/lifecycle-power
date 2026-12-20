@@ -1,0 +1,35 @@
+# Bridge Power Film V2 · QA and approval record
+
+**Status** — Source work in review. The approved Derek Take 2 assets are required to verify and release a scored 1080p master or scored 720p companion. The only tracked MP4 is the original 720p reference using the repository synth. Both Derek cuts, the approved narration and the ElevenLabs score were unavailable in the checked workspace, GitHub refs/releases and targeted connected searches. No new audio was commissioned.
+
+## Timecoded comparison
+
+The times below are editorial targets from the V2 brief. They do not identify the position of words or musical accents in Derek Take 2. This must be verified against the master before release.
+
+| Target | Checked-in reference | V2 source |
+| --- | --- | --- |
+| 00:00–00:04 | Centered headline crosses the roofline. | High-contrast opening text field and title-safe margin. |
+| 00:04–00:13 | Numeric ranges are attributed to an unidentified 2026 FTI source. Axis and labels shrink with width. | Distinct ranges and power-gap band. Source and site applicability are labeled pending verification. Portrait chart reflows independently. |
+| 00:13–00:19 | Title appears over the unbuilt layout. Customer demand isn't shown. | Existing title and brand colors, with configuration-derived customer demand. |
+| 00:19–00:36 | Intersecting transport sweeps as multiple rigs reverse across the same roads and lanes. | Representative articulated arrival and a cut to the set fleet. The fifth wheel stays coupled to the hero trailer on the approach. This compresses the fleet's off-camera assembly. |
+| 00:36–00:46 | Generic assembly clock is easy to read as turnkey time. | Separate prepared-site installation scope, hookup, startup and synchronization cues. The supply and distribution overlay is schematic. |
+| 00:43–00:49 | Energization follows deployment time. | Independent hero cue and progressive power indication. Demand, fleet makeup, installed rating and one-out capacity derive from the active plan. Impact alignment awaits the approved score. |
+| 00:49–01:05 | Power particles directly follow a generic collector to the load. Battery occupies a numbered position in the sequence. | Equipment stages include customer substation and data center separately. A parallel battery branch follows the distribution bus. GPU transient claims are excluded from the explainer copy. |
+| 01:05–01:12 | The reliability card makes an unconditional survival claim. | Identifies nominal or site-rated power with one unit unavailable and flags a shortfall when applicable. Battery power and energy appear as separate units. |
+| 01:12–01:25 | Utility construction is followed by reversal of deployment. | Forward editorial beats cover utility, unloading, shutdown, preparation, isolated coupling, coupled convoy and clean-site wide shot. Customer power stays on as the illustration transfers supply. The edit compresses transport and disconnection off camera. |
+| 01:25–end | The model remains visible through the end-card wash. | Opaque brand card with white space and legible “Illustrative layout. Not for construction.” Approved score resolution remains to be reviewed. |
+
+## Scope of engineering and claims approval
+
+- **FT8 and basis of output.** The LCP fleet page lists 30 MW ISO, 100 ft × 40 ft footprint, 48 hours install and 9,100 Btu/kWh. The configured example calculates five 30 MW packages, 150 MW nominal installed and 120 MW nominal with one unit unavailable for a 100 MW target. LCP should confirm gross versus net delivery, parasitics, inlet conditions and any proposed site-rated output. [LCP fleet specifications](https://lifecyclepower.com/products-services)
+- **Grid schedule.** The legacy 18–24 month build and 4–7 year interconnection figures remain illustrative pending the exact source, geographic scope and date. The earlier FTI attribution could not be substantiated from the supplied references. Confirm the reported metric and whether the ranges can be compared on one timeline.
+- **Prepared-site schedule.** Confirm fuel, civil works, permitting, electrical readiness, staffing, commissioning scope, and the rule that up to four units start per day. The schedule shown concerns installation on a prepared site. Three days does not describe the entire project.
+- **Electrical and mechanical design.** The displayed topology is an illustrative one-line. Confirm equipment ratings and physical routing, grounding/bonding, protection, transformer and breaker placement, site clearances, truck turning envelopes, rigging, coupling geometry and utility transfer. The forward edit shows an outcome without representing a particular live-transfer method.
+- **Reliability and storage.** A nominal one-out capacity calculation is not a dynamic response or uptime guarantee. Confirm short-circuit and transient studies, controls, inverter response, state of charge, discharge duration, and response to GPU load swings. The shown 20 MW and 40 MWh at 100 MW demand come from the existing illustrative sizing rule.
+- **Brand and production release.** Approve final wordmark, narrator wording and mix, title-safe text, verified citations and any external distribution. If the approved mixed track contains the terminology the brief asks to remove, obtain an approved corrected line or revised authorized master and suitable stems. A visual edit cannot change words in the master.
+
+## Regression and release checks
+
+`npm test` samples inter-vehicle plan-view footprint intersections at 60 Hz for the three film cases and checks coupled convoy offsets, direction of travel, capacity and electrical graph structure, fixed term usage, and the cue-to-deployment clock. The vehicle check uses rectangular envelopes. It does not certify the physical swept path against all site assets, the tractor and trailer's internal articulation clearances, or the untouched interactive transport animation.
+
+Confirm the duration, entire audible mix and words, video frame rate, all cuts, motion and camera clearances, and the complete clip at phone and desktop size using the scored export. Check the supplied master for any legacy language or numerical claims before locking cues.

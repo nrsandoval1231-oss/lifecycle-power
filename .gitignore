@@ -4,3 +4,6 @@ video/.frames-*/
 # Large renders: regenerate with `npm run film`. The 720p copy is kept as a reference.
 video/bridge-power.mp4
 video/bridge-power-silent.mp4
+
+# V2 approved audio stays outside Git. Keep generated masters local.
+video/bridge-power-v2*.mp4
