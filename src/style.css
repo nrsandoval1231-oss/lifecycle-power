@@ -506,7 +506,7 @@ html.film #labels, html.film #card, html.film #toast { display: none !important;
 }
 #film .f-row { grid-template-columns: minmax(0, 28%) 1fr; gap: 2%; }
 #film .f-row label { font-size: clamp(12px, 1.8vw, 34px); }
-#film .f-row .f-val {
+#film .f-row[data-r='0'] .f-val, #film .f-row[data-r='1'] .f-val {
   left: auto; right: 2%; top: 50%; padding: .15em .35em;
   background: #f6f8fa; color: var(--ink);
   font-size: clamp(12px, 1.55vw, 30px);
@@ -539,8 +539,8 @@ html.film #labels, html.film #card, html.film #toast { display: none !important;
   #film .f-row { height: 66px; grid-template-columns: 29% 1fr; }
   #film .f-track { height: 28px; }
   #film .f-axis span { font-size: 10px; }
-  #film .f-gap { top: 29px; height: 144px; }
-  #film .f-gap-text { transform: translate(-20%, -100%); }
+  #film .f-gap { top: 41px; height: 123px; }
+  #film .f-gap-text { transform: none; top: auto; bottom: 2px; left: 2px; }
   #film .f-chapter { left: 5%; right: 5%; min-width: auto; max-width: none; }
   #film .f-stats { display: grid; grid-template-columns: repeat(2, 1fr); }
   #film .f-stats > div { max-width: none; }
