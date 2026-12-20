@@ -33,3 +33,10 @@ The times below are editorial targets from the V2 brief. They do not identify th
 `npm test` samples inter-vehicle plan-view footprint intersections at 60 Hz for the three film cases and checks coupled convoy offsets, direction of travel, capacity and electrical graph structure, fixed term usage, and the cue-to-deployment clock. The vehicle check uses rectangular envelopes. It does not certify the physical swept path against all site assets, the tractor and trailer's internal articulation clearances, or the untouched interactive transport animation.
 
 Confirm the duration, entire audible mix and words, video frame rate, all cuts, motion and camera clearances, and the complete clip at phone and desktop size using the scored export. Check the supplied master for any legacy language or numerical claims before locking cues.
+
+### Observed verification to date
+
+- Production build and all seven source tests passed. The Chromium checks exercised the three baseline interactive configurations through the powered status and dimensioned plan. Desktop and portrait V2 captures covered the editorial beats, and a sampled coupling frame reproduced byte-for-byte after seeking through different states.
+- Baseline 100 MW FT8 N+1 arrival envelopes overlapped on 747 samples at 60 Hz under the rectangular test. The V2 representative arrival, coupled road convoy and parked fleet pass the same inter-vehicle envelope check for the three tested configurations. Site furniture, overhangs, undercarriage contact and swept clearances require engineering review.
+- The AAC mux path was checked with a silent test fixture outside the repository. The source, main export and scaled companion had identical encoded audio packet hashes. This tests the pipeline. It provides no evidence about the missing narration, score, timing, or wording.
+- The chart was clipped in the first 390 × 844 check. The final portrait capture shows both ranges in frame. The 720p film still needs phone playback review with the real mix.
