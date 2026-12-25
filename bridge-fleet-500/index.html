@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bridge Fleet 500 | Life Cycle Power</title>
+<meta name="claude:search" content="Bridge Fleet 500 is an interactive 3D fleet planner for Life Cycle Power mobile gas turbines. Deal 500 MW of 35 MW, 16 MW and 5.7 MW turbine packages from a home yard to up to five project pads, press Energize, take a tour, or tap a unit to take it offline, and watch MW online, firm capacity, gas use and time to power update. Light studio 3D scene with a navy and gold side panel. Also called a fleet configurator, dealer or sales showpiece.">
+<meta name="description" content="Bridge Fleet 500: 500 MW of mobile turbine power from Life Cycle Power that moves with your projects.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<style>
+:root{--navy:#001232;--blue:#0c488e;--gold:#fdb918;--tint:#e3edf9;--ink:#33415a;--mid:#6b7890;--line:#b4bccb;--surface:#eceef2;--panel:360px;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#fff}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);font-size:14px;line-height:1.4;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:6px;min-height:44px;min-width:44px;padding:0 14px;font-weight:700;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+button:disabled{cursor:default;background:var(--surface);color:var(--mid);border-color:var(--surface)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#app{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh}
+#stage{position:absolute;inset:0;overflow:hidden;background:#eef0f2}
+#stage canvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%;touch-action:none}
+#stage canvas:focus{outline:none}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:5px;font-size:12px;line-height:18px;padding:2px 8px;display:flex;gap:6px;align-items:center;will-change:transform;color:var(--navy)}
+.tag i{flex:none;width:10px;height:10px;border-radius:2px}
+.tag span{max-width:130px;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tag b{font-weight:400}
+.tag.off{line-height:15px;padding:0 5px;border-color:#c40029;color:#c40029;font-weight:700}
+#msg3d{position:absolute;max-width:320px;text-align:center;font-size:15px;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;width:max-content}
+
+#head{position:absolute;left:var(--sal);top:var(--sat);width:var(--panel);height:164px;padding:20px 24px 0;background:var(--navy);color:#fff;z-index:3}
+#mark{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:26px;line-height:1;letter-spacing:.08em;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+#mark::before{content:"";width:6px;height:26px;background:var(--gold)}
+#mark i{font-style:normal;color:var(--gold)}
+h1{font-size:22px;line-height:1.2;color:#fff}
+#head p{font-size:13px;color:#c9d3e6}
+
+#sheet,#pinned{display:contents}
+#fleet{position:absolute;z-index:2;top:calc(16px + var(--sat));right:calc(16px + var(--sar));max-width:calc(100% - var(--panel) - 32px);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 6px}
+#fleet h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#fleet dl{display:flex;flex-wrap:wrap;row-gap:6px}
+#fleet dl div{padding:0 14px;border-left:1px solid var(--surface)}
+#fleet dl div:first-child{border-left:0}
+dt{font-size:12px;white-space:nowrap}
+dd{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--navy)}
+#fleet dd{font-size:20px;line-height:1.35}
+#fleet dd small{font-size:12px;font-weight:400;color:var(--ink)}
+#fleet div:first-child dd{color:var(--blue)}
+
+#panel{position:absolute;z-index:2;left:var(--sal);top:calc(164px + var(--sat));bottom:calc(112px + var(--sab));width:var(--panel);overflow-y:auto;background:#fff;padding:8px 24px 16px;overscroll-behavior:contain}
+h2{font-size:13px;margin:8px 0;color:var(--navy)}
+.presets{display:grid;gap:6px}
+.presets button{text-align:left;font-weight:400}
+.presets button[aria-pressed="true"]{border:2px solid var(--blue);background:var(--tint);color:var(--blue);font-weight:700}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px}
+#remain{font-size:13px;text-align:right}
+.card{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px;margin-bottom:8px}
+.card .top{display:flex;align-items:center;gap:8px}
+.card input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:16px;font-weight:700;text-overflow:ellipsis;color:var(--navy);background:#fff}
+.card .rm{font-weight:400;font-size:20px;padding:0}
+.card .total{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.step{display:grid;grid-template-columns:1fr 44px 28px 44px;align-items:center;gap:6px;margin-top:6px}
+.step span{font-size:13px}
+.step span b{color:var(--navy)}
+.step button{font-size:20px;padding:0}
+.step output{text-align:center;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.card dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;margin-top:10px}
+.card dd{font-size:14px}
+.card dt{font-size:12px;white-space:normal;line-height:1.25}
+#add{width:100%}
+#mix{list-style:none;margin-top:4px;font-size:12px}
+#mix li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--surface)}
+#mix b{color:var(--navy)}
+#foot{position:absolute;z-index:3;left:var(--sal);bottom:0;width:var(--panel);height:calc(112px + var(--sab));background:#fff;border-top:1px solid var(--surface);padding:10px 24px var(--sab);font-size:11.5px;line-height:1.35}
+#foot strong{display:block;font-size:13px;color:var(--blue)}
+
+#dock{position:absolute;z-index:2;left:calc(var(--panel) + var(--sal));right:var(--sar);bottom:calc(16px + var(--sab));display:flex;justify-content:center;gap:10px;pointer-events:none}
+#dock button{pointer-events:auto;min-width:112px;min-height:48px}
+#energize{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+#energize:hover:not(:disabled){background:var(--gold);color:var(--navy);border-color:var(--navy)}
+#over{position:absolute;z-index:2;left:calc(var(--panel) + var(--sal));right:var(--sar);bottom:calc(76px + var(--sab));display:flex;justify-content:center;padding:0 12px;pointer-events:none}
+#hint{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 14px;text-align:center}
+#tourbox{pointer-events:auto;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:8px;padding:12px 14px;width:100%;max-width:520px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tourbox p{flex:1 1 240px;font-size:14px;color:var(--navy)}
+#tourbox p small{display:block;color:var(--ink);font-size:12px}
+#tourbox .btns{display:flex;gap:8px;margin-left:auto}
+
+@media (min-width:768px) and (max-width:1100px){
+  :root{--panel:320px}
+  #fleet dl div{padding:0 9px}
+  #fleet dd{font-size:18px}
+  #panel,#foot{padding-left:20px;padding-right:20px}
+}
+@media (min-width:768px) and (max-width:899px){
+  :root{--panel:292px}
+  #fleet dl{display:grid;grid-template-columns:repeat(2,auto)}
+  .card dl{grid-template-columns:1fr 1fr}
+}
+/* compact: phones in either orientation */
+@media (max-width:767px),(max-height:540px){
+  #app{display:flex;flex-direction:column}
+  #stage{position:relative;inset:auto;height:52vh;height:52dvh;flex:none}
+  #head{left:0;top:0;right:0;width:auto;height:auto;padding:calc(10px + var(--sat)) 12px 10px calc(12px + var(--sal));display:flex;align-items:center;gap:14px}
+  #mark{margin:0;font-size:20px;flex:none}
+  #mark::before{height:20px}
+  h1{font-size:16px}
+  #head p{font-size:12px;line-height:1.3}
+  #sheet{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fff;border-top:1px solid var(--line);overscroll-behavior:contain;padding-bottom:var(--sab)}
+  #pinned{display:block;position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--surface);padding:6px calc(12px + var(--sar)) 8px calc(12px + var(--sal))}
+  #fleet{position:static;max-width:none;border:0;padding:0 0 6px}
+  #fleet dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px}
+  #fleet dl div{padding:0;border:0}
+  #fleet dt{font-size:11px;white-space:normal;line-height:1.3}
+  #fleet dd{font-size:15px;line-height:1.3;white-space:normal}
+  #fleet dd small{font-size:11px;display:block;line-height:1.2}
+  #dock{position:static;gap:8px}
+  #dock button{flex:1;min-width:0;min-height:44px}
+  #panel{position:static;width:auto;overflow:visible;padding:4px calc(12px + var(--sar)) 12px calc(12px + var(--sal))}
+  #foot{position:static;width:auto;height:auto;padding:10px 12px 12px}
+  #over{left:0;right:0;bottom:auto;top:calc(52vh - 8px);top:calc(52dvh - 8px);transform:translateY(-100%);padding:0 8px}
+  #hint{font-size:12px;padding:3px 12px}
+  .tag{line-height:16px;padding:1px 6px;gap:4px}
+  .tag i{width:8px;height:8px}
+  .tag span{max-width:90px}
+  #tourbox{padding:8px 10px;gap:6px}
+  #tourbox p{font-size:12px;flex-basis:180px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #app{flex-direction:row}
+  #stage{width:56%;height:100%}
+  #sheet{border-top:0;border-left:1px solid var(--line);height:100%;min-width:0}
+  #head{right:44%}
+  #head p{display:none}
+  #over{right:44%;top:auto;bottom:calc(8px + var(--sab));transform:none}
+  #app.touring #over{left:56%;right:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="view" role="img" aria-label="3D view of the turbine fleet" tabindex="-1" hidden></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <p id="msg3d">Loading the 3D view…</p>
+  </main>
+  <header id="head">
+    <div id="mark">Life Cycle <i>Power</i></div>
+    <div><h1>Bridge Fleet 500</h1><p>500 MW of mobile turbine power that moves with your projects.</p></div>
+  </header>
+  <div id="sheet">
+    <div id="pinned">
+      <section id="fleet" aria-labelledby="fleeth"><h2 id="fleeth">Fleet totals</h2><dl id="fleetdl"></dl></section>
+      <div id="dock">
+        <button type="button" id="energize">Energize</button>
+        <button type="button" id="tour">Tour</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </div>
+    <aside id="panel" aria-label="Fleet dealer">
+      <h2>Start with a plan</h2>
+      <div class="presets">
+        <button type="button" data-preset="campus" aria-pressed="false">One campus (500)</button>
+        <button type="button" data-preset="three" aria-pressed="false">Three projects (250 / 154 / 96)</button>
+        <button type="button" data-preset="five" aria-pressed="false">Five sites (148 / 113 / 113 / 62 / 62)</button>
+      </div>
+      <div class="row"><h2>Your projects</h2><span id="remain"></span></div>
+      <div id="cards"></div>
+      <button type="button" id="add">+ Add project</button>
+      <h2 style="margin-top:16px">Fleet mix</h2>
+      <ul id="mix"></ul>
+    </aside>
+    <footer id="foot"><strong>From pipeline to powerline.</strong>Illustrative fleet mix. Unit ratings from Life Cycle Power's published fleet page. Time to power assumes crews start four units a day. Gas at 1,000 Btu per cubic foot. Availability and final selection by LCP. Not for construction.</footer>
+  </div>
+  <div id="over">
+    <p id="hint" role="status">Pick a plan to begin</p>
+    <div id="tourbox" role="group" aria-label="Tour" hidden>
+      <p aria-live="polite" aria-atomic="true"><small id="tourn"></small><span id="tourc"></span></p>
+      <div class="btns"><button type="button" id="tournext">Next</button><button type="button" id="tourend">End</button></div>
+    </div>
+  </div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+
+<script type="module">
+/* ================= 1. pure state, layout, calculation, format ================= */
+/* Unit catalog: ISO output, footprint, install time and heat rate from lifecyclepower.com/products-services (read December 2026). */
+const TYPES = [
+  {id: 'M35', mw: 35, len: 110, cell: 52, install: 24, heat: 9100, note: '24 hr install, no crane'},
+  {id: 'SMT130', mw: 16, len: 90, cell: 34, install: 24, heat: 10000, note: '24 hr install, no crane'},
+  {id: 'SMT60', mw: 5.7, len: 56, cell: 22, install: 4, heat: 10830, note: '4 hr install'}
+];
+const COUNTS = [9, 8, 10];
+const UNIT_TYPE = COUNTS.flatMap((n, t) => Array(n).fill(t));
+const UNITS = UNIT_TYPE.length, MAX_PROJECTS = 5, CREW_STARTS_PER_DAY = 4;
+const FLEET_MW = UNIT_TYPE.reduce((a, t) => a + TYPES[t].mw, 0);
+const COLORS = ['#0c488e', '#d9660a', '#00897f', '#7a4b91', '#b3134f'];
+const PAD_W = 450, ROW_D = 135;
+/* project pads: first corner, and which way the rows grow */
+const SITES = [
+  {x0: 300, z0: -150, zd: 1},
+  {x0: -480, z0: -210, zd: -1},
+  {x0: 0, z0: -210, zd: -1},
+  {x0: -480, z0: 215, zd: 1},
+  {x0: 0, z0: 215, zd: 1}
+];
+const YARD_RECT = {x0: -250, x1: 250, z0: -150, z1: 158};
+const YARD_Z = [-85, 35, 122];
+const PRESETS = {
+  campus: [['Campus', [9, 8, 10]]],
+  three: [['Data center', [5, 4, 2]], ['Utility', [3, 2, 3]], ['Oil and gas', [1, 2, 5]]],
+  five: [['Site 1', [3, 2, 2]], ['Site 2', [2, 2, 2]], ['Site 3', [2, 2, 2]], ['Site 4', [1, 1, 2]], ['Site 5', [1, 1, 2]]]
+};
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function createState() { return {projects: [], tripped: new Set(), energy: Infinity, energizing: false, nextId: 1}; }
+function yardHome(u) {
+  const t = UNIT_TYPE[u], k = u - UNIT_TYPE.indexOf(t);
+  return {x: (k - (COUNTS[t] - 1) / 2) * TYPES[t].cell, z: YARD_Z[t]};
+}
+const ownerOf = (s, u) => s.projects.find(p => p.units.includes(u)) || null;
+const freeUnits = (s, t) => { const out = []; for (let u = 0; u < UNITS; u++) if (UNIT_TYPE[u] === t && !ownerOf(s, u)) out.push(u); return out; };
+const countOf = (p, t) => p.units.filter(u => UNIT_TYPE[u] === t).length;
+const sorted = p => p.units.slice().sort((a, b) => a - b);
+/* shelf layout of one project's units on its pad */
+function padLayout(p) {
+  const s = SITES[p.site], slots = new Map();
+  let cur = 0, row = 0, wide = 0;
+  for (const u of sorted(p)) {
+    const cw = TYPES[UNIT_TYPE[u]].cell;
+    if (cur + cw > PAD_W) { row++; cur = 0; }
+    slots.set(u, {x: s.x0 + cur + cw / 2, z: s.z0 + s.zd * (row * ROW_D + 72)});
+    cur += cw; wide = Math.max(wide, cur);
+  }
+  const w = Math.max(wide, 60), d = p.units.length ? (row + 1) * ROW_D + 8 : 60;
+  const za = s.z0 - s.zd * 8, zb = s.z0 + s.zd * d;
+  return {slots, rect: {x0: s.x0 - 8, x1: s.x0 + w + 8, z0: Math.min(za, zb), z1: Math.max(za, zb)}, yard: {x: s.x0 + w / 2, z: s.z0 - s.zd * 30}, edgeZ: s.z0 - s.zd * 4};
+}
+function unitTarget(s, u, layouts) {
+  const p = ownerOf(s, u);
+  return p ? (layouts ? layouts.get(p.id) : padLayout(p)).slots.get(u) : yardHome(u);
+}
+/* start-up order: project by project, biggest units first */
+const startOrder = s => s.projects.flatMap(sorted);
+function unitOnline(s, u, order = startOrder(s)) {
+  const i = order.indexOf(u);
+  return i >= 0 && !s.tripped.has(u) && i < s.energy;
+}
+function startAll(s) { s.energy = Infinity; s.energizing = false; }
+function setCount(s, id, t, n) {
+  const p = s.projects.find(q => q.id === id);
+  if (!p) return false;
+  const have = countOf(p, t);
+  n = clamp(n, 0, have + freeUnits(s, t).length);
+  if (n === have) return false;
+  startAll(s);
+  if (n > have) for (let i = have; i < n; i++) p.units.push(freeUnits(s, t)[0]);
+  else {
+    const mine = sorted(p).filter(u => UNIT_TYPE[u] === t).slice(n);
+    p.units = p.units.filter(u => !mine.includes(u));
+    mine.forEach(u => s.tripped.delete(u));
+  }
+  return true;
+}
+function addProject(s) {
+  if (s.projects.length >= MAX_PROJECTS) return null;
+  const used = new Set(s.projects.map(p => p.site)), names = new Set(s.projects.map(p => p.name));
+  let site = 0; while (used.has(site)) site++;
+  let n = 1; while (names.has('Project ' + n)) n++;
+  const p = {id: s.nextId++, site, name: 'Project ' + n, units: []};
+  s.projects.push(p);
+  const t = [0, 1, 2].find(k => freeUnits(s, k).length);
+  if (t !== undefined) setCount(s, p.id, t, 1);
+  return p;
+}
+function removeProject(s, id) {
+  const gone = s.projects.find(p => p.id === id);
+  if (gone) gone.units.forEach(u => s.tripped.delete(u));
+  s.projects = s.projects.filter(p => p !== gone);
+}
+function applyPreset(s, key) {
+  startAll(s);
+  if (activePreset(s) === key) return;
+  s.tripped.clear();
+  s.projects = [];
+  PRESETS[key].forEach(([name, counts], site) => {
+    const p = {id: s.nextId++, site, name, units: []};
+    s.projects.push(p);
+    counts.forEach((n, t) => setCount(s, p.id, t, n));
+  });
+}
+const activePreset = s => Object.keys(PRESETS).find(k => {
+  const w = PRESETS[k];
+  return w.length === s.projects.length && w.every(([, c], site) => { const p = s.projects.find(q => q.site === site); return p && c.every((n, t) => countOf(p, t) === n); });
+}) || null;
+
+const mwOf = us => us.reduce((a, u) => a + TYPES[UNIT_TYPE[u]].mw, 0);
+const gasOf = us => us.reduce((a, u) => a + TYPES[UNIT_TYPE[u]].mw * TYPES[UNIT_TYPE[u]].heat, 0) * 24 / 1e6; /* MMcf/d at 1,000 Btu/scf */
+function hoursToPower(us) {
+  if (!us.length) return 0;
+  return (Math.ceil(us.length / CREW_STARTS_PER_DAY) - 1) * 24 + Math.max(...us.map(u => TYPES[UNIT_TYPE[u]].install));
+}
+function computeNumbers(s) {
+  const order = startOrder(s);
+  const projects = s.projects.map(p => {
+    const on = p.units.filter(u => unitOnline(s, u, order)), healthy = p.units.filter(u => !s.tripped.has(u));
+    const firm = healthy.length ? mwOf(healthy) - Math.max(...healthy.map(u => TYPES[UNIT_TYPE[u]].mw)) : 0;
+    return {id: p.id, units: p.units.length, assigned: mwOf(p.units), mw: mwOf(on), firm, gas: gasOf(on), hours: hoursToPower(p.units)};
+  });
+  const on = order.filter(u => unitOnline(s, u, order));
+  return {fleet: {units: UNITS, assignedUnits: order.length, mw: mwOf(on), free: FLEET_MW - mwOf(order), gas: gasOf(on)}, projects};
+}
+const oneDp = v => String(Math.round(v * 10) / 10);
+const fmt = {
+  mw: v => oneDp(v) + ' MW',
+  gas: v => v.toFixed(1) + ' MMcf/d',
+  time: h => !h ? '0 hours' : h < 48 ? h + ' hours' : oneDp(h / 24) + ' days'
+};
+
+/* ================= 2. DOM UI rendered from state ================= */
+const S = createState();
+const $ = id => document.getElementById(id);
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+let scene3d = null;
+let tour = null; /* {stop, elapsed, snapshot} */
+let hintLeft = 0;
+const defaultHint = () => S.projects.length ? 'Tap any turbine to take it offline' : 'Pick a plan to begin';
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function makeDl(dl, defs) {
+  const out = {};
+  for (const [key, label] of defs) {
+    const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label; div.append(dt, dd); dl.append(div); out[key] = dd;
+  }
+  return out;
+}
+const fleetDds = makeDl($('fleetdl'), [['mw', 'MW online'], ['units', 'Units'], ['free', 'In the yard'], ['gas', 'Gas at full output']]);
+const CARD_DEFS = [['mw', 'MW online'], ['firm', 'Firm, one unit out'], ['units', 'Units'], ['gas', 'Gas at full output'], ['hours', 'Time to power']];
+const mixRows = TYPES.map(t => {
+  const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+  a.innerHTML = `<b>${t.id}</b> · ${t.mw} MW · ${t.note}`;
+  li.append(a, b); $('mix').append(li);
+  return b;
+});
+const cards = new Map();
+function makeCard(p) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = '<div class="top"><input type="text" maxlength="24" autocomplete="off" aria-label="Project name"><button type="button" class="rm">×</button></div><p class="total"></p>' +
+    TYPES.map(t => `<div class="step"><span><b>${t.mw} MW</b> ${t.id}</span><button type="button" class="minus">−</button><output></output><button type="button" class="plus">+</button></div>`).join('') + '<dl></dl>';
+  const q = s => el.querySelector(s), all = s => [...el.querySelectorAll(s)];
+  const card = {el, input: q('input'), rm: q('.rm'), total: q('.total'), minus: all('.minus'), plus: all('.plus'), outs: all('output'), dds: makeDl(q('dl'), CARD_DEFS)};
+  card.input.value = p.name;
+  card.input.id = 'name' + p.id;
+  card.input.addEventListener('input', () => {
+    if (tour) return;
+    const cur = S.projects.find(x => x.id === p.id);
+    if (cur) { cur.name = card.input.value; changed(false); }
+  });
+  card.input.addEventListener('focus', () => { if (tour) { card.input.blur(); endTour(); } });
+  card.rm.addEventListener('click', () => act(() => { removeProject(S, p.id); $('add').focus({preventScroll: true}); }));
+  TYPES.forEach((t, k) => {
+    const step = d => act(() => { const cur = S.projects.find(x => x.id === p.id); if (cur) setCount(S, p.id, k, countOf(cur, k) + d); });
+    card.minus[k].addEventListener('click', () => step(-1));
+    card.plus[k].addEventListener('click', () => step(1));
+  });
+  return card;
+}
+let lastAnnounce = '';
+function fillFleet(f) {
+  setText(fleetDds.mw, fmt.mw(f.mw));
+  const txt = ` (${f.assignedUnits} assigned)`;
+  if (fleetDds.units.textContent !== f.units + txt) { const small = document.createElement('small'); small.textContent = txt; fleetDds.units.replaceChildren(String(f.units), small); }
+  setText(fleetDds.free, fmt.mw(f.free));
+  setText(fleetDds.gas, fmt.gas(f.gas));
+}
+function fillCard(dds, m) {
+  setText(dds.mw, fmt.mw(m.mw)); setText(dds.firm, fmt.mw(m.firm)); setText(dds.units, String(m.units));
+  setText(dds.gas, fmt.gas(m.gas)); setText(dds.hours, fmt.time(m.hours));
+}
+function renderNumbers(n = computeNumbers(S)) {
+  fillFleet(n.fleet);
+  S.projects.forEach((p, i) => { const c = cards.get(p.id); if (c) fillCard(c.dds, n.projects[i]); });
+}
+function renderUI() {
+  const n = computeNumbers(S), free = TYPES.map((_, t) => freeUnits(S, t).length);
+  for (const [id, c] of cards) if (!S.projects.some(p => p.id === id)) { c.el.remove(); cards.delete(id); }
+  S.projects.forEach((p, i) => {
+    let c = cards.get(p.id);
+    if (!c) { c = makeCard(p); cards.set(p.id, c); }
+    if ($('cards').children[i] !== c.el) $('cards').insertBefore(c.el, $('cards').children[i] || null);
+    if (c.input.value !== p.name) c.input.value = p.name;
+    const who = p.name.trim() || 'project';
+    c.el.style.setProperty('--c', COLORS[p.site]);
+    c.el.setAttribute('role', 'group'); c.el.setAttribute('aria-label', who);
+    c.rm.setAttribute('aria-label', 'Remove ' + who);
+    setText(c.total, fmt.mw(n.projects[i].assigned));
+    TYPES.forEach((t, k) => {
+      const have = countOf(p, k);
+      setText(c.outs[k], String(have));
+      c.minus[k].disabled = !have; c.plus[k].disabled = !free[k];
+      c.minus[k].setAttribute('aria-label', `Remove one ${t.id} from ${who}`);
+      c.plus[k].setAttribute('aria-label', `Add one ${t.id} to ${who}`);
+    });
+  });
+  renderNumbers(n);
+  TYPES.forEach((t, k) => setText(mixRows[k], `${free[k]} of ${COUNTS[k]} in yard`));
+  if (hintLeft <= 0) setText($('hint'), defaultHint());
+  setText($('remain'), n.fleet.free > 0.05 ? fmt.mw(n.fleet.free) + ' in the yard' : 'All 500 MW assigned');
+  $('add').disabled = S.projects.length >= MAX_PROJECTS || n.fleet.free < 0.05;
+  setText($('add'), S.projects.length >= MAX_PROJECTS ? 'Five projects is the maximum' : '+ Add project');
+  const active = activePreset(S);
+  document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === active)));
+  setText($('energize'), S.energizing ? 'Skip' : 'Energize');
+  if (!S.energizing && !tour) {
+    const say = `${fmt.mw(n.fleet.mw)} online. ${fmt.mw(n.fleet.free)} in the yard.`;
+    if (say !== lastAnnounce) $('live').textContent = lastAnnounce = say;
+    $('view').setAttribute('aria-label', `3D view: ${fmt.mw(n.fleet.mw)} online; ` + (S.projects.map((p, i) => `${p.name} ${fmt.mw(n.projects[i].assigned)}`).join(', ') || 'all units in the home yard') + (S.tripped.size ? `; ${S.tripped.size} units offline` : ''));
+  }
+}
+/* every state change goes through here; layout=true when allocation changed and the view should reframe */
+function changed(layout) {
+  renderUI();
+  if (scene3d) scene3d.sync(layout);
+}
+function hint(text) { $('hint').textContent = text; hintLeft = 4; }
+
+/* ================= 3. energize and tour controllers (one frame loop, no timers) ================= */
+function energizePress() {
+  endTour();
+  if (!S.projects.length) { applyPreset(S, 'three'); changed(true); }
+  if (S.energizing || rm.matches) startAll(S);
+  else { S.energy = 0; S.energizing = true; }
+  changed(false);
+}
+function act(fn) { endTour(); fn(); changed(true); }
+const CAPTIONS = [
+  'The home yard: 27 mobile turbine packages, 500 MW ready to move.',
+  'Three package sizes: 35 MW, 16 MW and 5.7 MW.',
+  'One 35 MW package leaves the yard and sets down at a project.',
+  'One fleet, three projects: 250, 154 and 96 MW.',
+  'Take a unit offline. Firm capacity shows what each site still holds.'
+];
+function startTour() {
+  endTour();
+  if (S.energizing) startAll(S);
+  tour = {stop: 0, elapsed: 0, snapshot: {projects: S.projects.map(p => ({...p, units: p.units.slice()})), tripped: new Set(S.tripped), energy: S.energy, energizing: false, nextId: S.nextId}};
+  S.tripped.clear();
+  $('tourbox').hidden = false; $('hint').hidden = true; $('tour').disabled = true; $('app').classList.add('touring');
+  showStop(0);
+  $('tournext').focus({preventScroll: true});
+}
+function showStop(i) {
+  tour.stop = i; tour.elapsed = 0;
+  startAll(S); S.tripped.clear();
+  if (i < 2) S.projects = [];
+  else if (i === 2) { S.projects = [{id: -1, site: 0, name: 'Project 1', units: [0]}]; }
+  else { S.projects = []; applyPreset(S, 'three'); if (i === 4) S.tripped.add(S.projects[0].units[0]); }
+  setText($('tourn'), `Stop ${i + 1} of ${CAPTIONS.length}`);
+  setText($('tourc'), CAPTIONS[i]);
+  setText($('tournext'), i === CAPTIONS.length - 1 ? 'Finish' : 'Next');
+  changed(true);
+  if (scene3d && i === 1) scene3d.focusUnits([8, 16, 26]);
+}
+function nextStop() { if (!tour) return; if (tour.stop >= CAPTIONS.length - 1) endTour(); else showStop(tour.stop + 1); }
+function endTour() {
+  if (!tour) return false;
+  const snap = tour.snapshot, hadFocus = $('tourbox').contains(document.activeElement);
+  tour = null;
+  Object.assign(S, snap);
+  $('tourbox').hidden = true; $('hint').hidden = false; $('tour').disabled = false; $('app').classList.remove('touring');
+  if (hadFocus) $('tour').focus({preventScroll: true});
+  changed(true);
+  return true;
+}
+function reset() {
+  endTour();
+  Object.assign(S, createState(), {nextId: S.nextId});
+  hintLeft = 0;
+  $('panel').scrollTop = 0; $('sheet').scrollTop = 0;
+  changed(true);
+  if (scene3d) scene3d.home();
+}
+function tripUnit(u) {
+  if (tour) return;
+  if (!ownerOf(S, u)) { hint('That unit is in the yard. Add it to a project first.'); return; }
+  if (S.tripped.has(u)) { S.tripped.delete(u); hint('Unit restored'); }
+  else if (unitOnline(S, u)) { S.tripped.add(u); hint('Unit offline. Tap it again to restore.'); }
+  else { hint('That unit is still starting.'); return; }
+  changed(false);
+}
+
+$('energize').addEventListener('click', energizePress);
+$('tour').addEventListener('click', startTour);
+$('reset').addEventListener('click', reset);
+$('tournext').addEventListener('click', nextStop);
+$('tourend').addEventListener('click', endTour);
+$('add').addEventListener('click', () => act(() => { addProject(S); }));
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => act(() => applyPreset(S, b.dataset.preset))));
+addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
+rm.addEventListener('change', () => { if (rm.matches && S.energizing) startAll(S); changed(true); });
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = last ? Math.min((now - last) / 1000, .25) : 0;
+  last = now;
+  if (S.energizing) {
+    const total = startOrder(S).length;
+    S.energy += dt * Math.max(4, total / 6);
+    if (S.energy >= total || rm.matches) { startAll(S); changed(false); }
+    else { renderNumbers(); if (scene3d) scene3d.sync(false); }
+  }
+  if (tour) { tour.elapsed += dt; if (tour.elapsed >= 6) nextStop(); }
+  if (hintLeft > 0 && (hintLeft -= dt) <= 0) $('hint').textContent = defaultHint();
+  if (scene3d) scene3d.frame(dt);
+}
+document.addEventListener('visibilitychange', () => { last = 0; });
+
+/* ================= 4. selfCheck ================= */
+window.selfCheck = function () {
+  const results = [];
+  const check = (name, pairs) => {
+    const bad = pairs.filter(([got, want]) => got !== want), pass = !bad.length;
+    console.log(`selfCheck ${pass ? 'PASS' : 'FAIL'}: ${name}${pass ? '' : ' ' + JSON.stringify(bad)}`);
+    results.push({name, pass});
+  };
+  check('Fleet size', [[UNITS, 27], [fmt.mw(FLEET_MW), '500 MW']]);
+  const a = createState(); applyPreset(a, 'campus');
+  let n = computeNumbers(a);
+  check('One campus', [[fmt.mw(n.fleet.mw), '500 MW'], [fmt.mw(n.fleet.free), '0 MW'], [fmt.gas(n.fleet.gas), '114.3 MMcf/d'], [fmt.mw(n.projects[0].firm), '465 MW'], [fmt.time(n.projects[0].hours), '7 days']]);
+  const b = createState(); applyPreset(b, 'three');
+  n = computeNumbers(b);
+  check('Three projects', [[n.projects.map(p => fmt.mw(p.assigned)).join('/'), '250.4 MW/154.1 MW/95.5 MW'], [fmt.mw(n.fleet.mw), '500 MW'], [n.projects.map(p => fmt.time(p.hours)).join('/'), '3 days/2 days/2 days']]);
+  const c = createState(); applyPreset(c, 'five');
+  n = computeNumbers(c);
+  check('Five sites', [[n.projects.map(p => fmt.mw(p.assigned)).join('/'), '148.4 MW/113.4 MW/113.4 MW/62.4 MW/62.4 MW'], [fmt.mw(n.fleet.free), '0 MW']]);
+  const d = createState(); applyPreset(d, 'three'); d.tripped.add(d.projects[0].units[0]);
+  n = computeNumbers(d);
+  check('One 35 MW unit offline', [[fmt.mw(n.fleet.mw), '465 MW'], [fmt.mw(n.projects[0].mw), '215.4 MW'], [fmt.mw(n.projects[0].firm), '180.4 MW']]);
+  const e = createState(); addProject(e);
+  n = computeNumbers(e);
+  check('Add project', [[fmt.mw(n.projects[0].assigned), '35 MW'], [fmt.mw(n.fleet.free), '465 MW'], [fmt.time(n.projects[0].hours), '24 hours']]);
+  const f = createState(); applyPreset(f, 'three'); f.energy = 0; f.energizing = true;
+  check('Before start-up', [[fmt.mw(computeNumbers(f).fleet.mw), '0 MW']]);
+  const seen = new Set(); let overlap = false;
+  for (const p of c.projects) for (const u of p.units) { if (seen.has(u)) overlap = true; seen.add(u); }
+  check('No unit dealt twice', [[overlap, false], [seen.size, 27]]);
+  return results;
+};
+
+/* ================= 5. 3D scene: reads state, moves each unit toward its slot ================= */
+const COMPACT = matchMedia('(max-width:767px),(max-height:540px)');
+/* the part of the stage not covered by UI, in stage pixels */
+function visibleRect() {
+  const st = $('stage').getBoundingClientRect();
+  let x = 0, y = 0, w = st.width, h = st.height;
+  if (COMPACT.matches) {
+    const top = $('head').getBoundingClientRect().bottom - st.top + 4;
+    y = top; h = st.height - top - (tour ? $('tourbox').offsetHeight + 12 : 38);
+  } else {
+    x = $('panel').getBoundingClientRect().right - st.left;
+    y = $('fleet').getBoundingClientRect().bottom - st.top + 8;
+    w = st.width - x;
+    h = st.height - y - (tour ? $('tourbox').offsetHeight + 88 : 118);
+  }
+  return {x, y, w: Math.max(w, 100), h: Math.max(h, 100)};
+}
+async function init3d() {
+  const msg = $('msg3d');
+  const placeMsg = () => { const v = visibleRect(); msg.style.left = (v.x + v.w / 2) + 'px'; msg.style.top = (v.y + v.h / 2) + 'px'; };
+  const fail = () => { msg.textContent = 'The 3D view could not load on this device or connection. The fleet controls and numbers still work.'; msg.hidden = false; $('view').hidden = true; placeMsg(); };
+  placeMsg(); addEventListener('resize', placeMsg);
+  const slow = setTimeout(fail, 15000);
+  try {
+    const [THREE, {OrbitControls}] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')]);
+    $('view').hidden = false;
+    scene3d = buildScene(THREE, OrbitControls);
+    msg.hidden = true;
+    scene3d.sync(true);
+  } catch (e) {
+    console.info('3D view unavailable: ' + (e && e.message));
+    scene3d = null;
+    fail();
+  }
+  clearTimeout(slow);
+}
+
+function buildScene(THREE, OrbitControls) {
+  const canvas = $('view'), stage = $('stage');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: false, powerPreference: 'high-performance'});
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeef0f2);
+  scene.fog = new THREE.Fog(0xeef0f2, 3500, 9000);
+  const camera = new THREE.PerspectiveCamera(30, 1, 10, 20000);
+  camera.position.set(900, 1100, 1300);
+  let dirty = true, shadowDirty = true;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8babc, 2.05));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.5;
+  Object.assign(sun.shadow.camera, {left: -1100, right: 1100, top: 1100, bottom: -1100, near: 100, far: 4000});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.position.set(500, 1400, 700);
+  scene.add(sun, sun.target);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.ShadowMaterial({opacity: .2}));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+  const grid = new THREE.GridHelper(8000, 160, 0xd3d6da, 0xd3d6da);
+  grid.position.y = -.2;
+  scene.add(ground, grid);
+
+  /* ---- geometry helpers: merge coloured primitives into one buffer ---- */
+  function merged(parts) {
+    const pos = [], nor = [], col = [], c = new THREE.Color();
+    for (const [geo, color, x, y, z] of parts) {
+      const g = geo.index ? geo.toNonIndexed() : geo;
+      g.translate(x, y, z);
+      c.set(color);
+      const p = g.attributes.position.array, n = g.attributes.normal.array;
+      for (let i = 0; i < p.length; i += 3) { pos.push(p[i], p[i + 1], p[i + 2]); nor.push(n[i], n[i + 1], n[i + 2]); col.push(c.r, c.g, c.b); }
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    return out;
+  }
+  const box = (w, h, d, color, x, y, z) => [new THREE.BoxGeometry(w, h, d), color, x, y, z];
+  const cyl = (r, h, color, x, y, z, flat) => { const g = new THREE.CylinderGeometry(r, r, h, 16); if (flat) g.rotateX(Math.PI / 2); return [g, color, x, y, z]; };
+  const vcMat = new THREE.MeshLambertMaterial({vertexColors: true});
+  const BLUE = '#1a6fcf', DEEP = '#123f93', WHITE = '#f4f6f8', STEEL = '#aab3bd', DARK = '#2a2f36', FRAME = '#59626e';
+
+  /* a trailer bed with axles; length runs along z, the tractor end is +z */
+  function bed(w, len, x) {
+    const out = [box(w, 1.4, len, FRAME, x, 4.3, 0), box(w * .5, 1.2, 9, FRAME, x, 5.4, len / 2 - 4)];
+    for (const dz of [-len / 2 + 5, -len / 2 + 10, -len / 2 + 15]) out.push(box(w + .4, 3.4, 3.4, DARK, x, 1.7, dz));
+    out.push(box(1, 3.6, 1, FRAME, x - w / 2 + 1, 1.8, len / 2 - 14), box(1, 3.6, 1, FRAME, x + w / 2 - 1, 1.8, len / 2 - 14));
+    return out;
+  }
+  /* turbine trailer: generator at the rear, turbine enclosure, inlet filter house on top, exhaust stack */
+  function turbine(w, len, x) {
+    const e = len * .5, zE = len * .04, top = 5 + 10.5;
+    return [...bed(w, len, x),
+      box(w, 10.5, e, BLUE, x, 10.25, zE), box(w + .15, 2.2, e + .15, DEEP, x, 6.3, zE), box(w + .2, 1, e * .7, WHITE, x, 12.6, zE),
+      box(w * .92, 8.5, len * .2, WHITE, x, 9.25, zE - e / 2 - len * .11), box(w * .7, 2.5, len * .12, STEEL, x, 14.6, zE - e / 2 - len * .11),
+      box(w * 1.04, 7, e * .46, STEEL, x, top + 3.5, zE + e * .2), box(w * 1.06, 4.6, e * .44, WHITE, x, top + 3.6, zE + e * .2),
+      box(w * .62, 15, w * .62, STEEL, x, top + 7.5, zE - e * .32), box(w * .7, 1.2, w * .7, DARK, x, top + 15.4, zE - e * .32),
+      box(w * .8, 6.5, len * .1, DEEP, x, 8.25, zE + e / 2 + len * .07)];
+  }
+  const control = (w, len, x, z) => [...bed(w, len, x).map(p => (p[4] += z, p)), box(w, 10, len * .82, WHITE, x, 10, z - len * .04), box(w + .15, 2, len * .82 + .15, DEEP, x, 6.2, z - len * .04), box(w * .5, 2, 6, STEEL, x, 16, z)];
+  function aux(w, len, x, z) {
+    const out = bed(w, len, x).map(p => (p[4] += z, p));
+    out.push(box(w * .9, 7, len * .3, STEEL, x, 8.5, z - len * .28), box(w * .9, 1, len * .3, DARK, x, 12.5, z - len * .28));
+    out.push(cyl(w * .36, len * .3, WHITE, x, 5 + w * .36, z + len * .08, true), box(w * .8, 6, len * .14, DEEP, x, 8, z + len * .36));
+    return out;
+  }
+  const GEO = [
+    merged([...turbine(12, 110, -13), ...control(10, 60, 2, 18), ...aux(9, 78, 14.5, 8)]),
+    merged([...turbine(10, 90, -4.5), ...aux(8, 56, 6, 12)]),
+    merged(turbine(8.5, 56, 0))
+  ];
+  const BEACON_Y = [27, 27, 27], BEACON_X = [-13, -4.5, 0];
+  const beaconGeo = new THREE.BoxGeometry(4.5, 2.2, 9);
+  const C_IDLE = new THREE.Color(0x9aa2ad), C_ON = new THREE.Color(0x1fbf5f), C_OFF = new THREE.Color(0xe20031);
+
+  const units = [], pickable = [];
+  for (let u = 0; u < UNITS; u++) {
+    const t = UNIT_TYPE[u], h = yardHome(u);
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(GEO[t], vcMat);
+    body.castShadow = true; body.userData.u = u;
+    const beacon = new THREE.Mesh(beaconGeo, new THREE.MeshBasicMaterial({color: C_IDLE}));
+    beacon.position.set(BEACON_X[t], BEACON_Y[t], TYPES[t].len * .14);
+    beacon.userData.u = u;
+    g.add(body, beacon);
+    g.position.set(h.x, 0, h.z);
+    scene.add(g); pickable.push(body, beacon);
+    units.push({g, beacon, tx: h.x, tz: h.z, moving: false});
+  }
+
+  /* ---- yard outline, project pads, switchyards, cables ---- */
+  function rectLine(color) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(15), 3));
+    const l = new THREE.Line(geo, new THREE.LineBasicMaterial({color}));
+    l.frustumCulled = false;
+    return l;
+  }
+  function setRect(l, r, y) {
+    const a = l.geometry.attributes.position.array;
+    [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1], [r.x0, r.z0]].forEach(([x, z], i) => { a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; });
+    l.geometry.attributes.position.needsUpdate = true;
+  }
+  const yardLine = rectLine(0x9aa2ad);
+  setRect(yardLine, YARD_RECT, .3);
+  scene.add(yardLine);
+  const swGeo = merged([
+    box(34, .8, 22, '#c9ced6', 0, .4, 0), box(10, 9, 9, STEEL, -9, 5.3, 0), box(11, 1, 10, DARK, -9, 10.2, 0),
+    box(1, 16, 1, FRAME, 2, 8.8, -7), box(1, 16, 1, FRAME, 2, 8.8, 7), box(1, 1, 15, FRAME, 2, 16.8, 0),
+    box(1, 16, 1, FRAME, 12, 8.8, -7), box(1, 16, 1, FRAME, 12, 8.8, 7), box(1, 1, 15, FRAME, 12, 16.8, 0),
+    cyl(.7, 4, WHITE, -11, 12.6, -2), cyl(.7, 4, WHITE, -9, 12.6, 0), cyl(.7, 4, WHITE, -7, 12.6, 2)
+  ]);
+  const pads = SITES.map((_, i) => {
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .55, depthWrite: false}));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = .05; floor.renderOrder = -1;
+    const line = rectLine(COLORS[i]);
+    const sw = new THREE.Mesh(swGeo, vcMat); sw.castShadow = true;
+    const cableGeo = new THREE.BufferGeometry();
+    const cables = new THREE.LineSegments(cableGeo, new THREE.LineBasicMaterial({vertexColors: true}));
+    cables.frustumCulled = false;
+    const group = new THREE.Group();
+    group.add(floor, line, sw, cables); group.visible = false;
+    scene.add(group);
+    return {group, floor, line, sw, cables};
+  });
+
+  /* ---- labels ---- */
+  const labels = $('labels'), tagPool = [];
+  function tag(i) {
+    while (tagPool.length <= i) { const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<i></i><span></span><b></b>'; labels.append(el); tagPool.push({el, w: new THREE.Vector3()}); }
+    return tagPool[i];
+  }
+  let tagCount = 0, layouts = new Map();
+  function writeTags() {
+    let i = 0;
+    const put = (color, name, text, x, y, z, off) => {
+      const t = tag(i++);
+      t.el.className = off ? 'tag off' : 'tag';
+      t.el.children[0].style.background = color; t.el.children[0].hidden = !color;
+      setText(t.el.children[1], name); setText(t.el.children[2], text);
+      t.w.set(x, y, z); t.el.hidden = false; t.wd = t.el.offsetWidth;
+    };
+    const n = computeNumbers(S);
+    if (n.fleet.free > 0.05) put('#9aa2ad', 'Home yard', fmt.mw(n.fleet.free), YARD_RECT.x0, 0, YARD_RECT.z0);
+    S.projects.forEach((p, k) => { const r = layouts.get(p.id).rect; put(COLORS[p.site], p.name.trim() || 'Project', fmt.mw(n.projects[k].assigned), r.x0, 0, r.z0); });
+    for (const u of S.tripped) put('', '', 'OFF', units[u].g.position.x + BEACON_X[UNIT_TYPE[u]], 34, units[u].g.position.z, true);
+    for (let k = i; k < tagCount; k++) tagPool[k].el.hidden = true;
+    tagCount = i;
+  }
+  const proj = new THREE.Vector3();
+  function placeTags() {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    for (let k = 0; k < tagCount; k++) {
+      const t = tagPool[k];
+      proj.copy(t.w).project(camera);
+      const x = (proj.x * .5 + .5) * W, y = (-proj.y * .5 + .5) * H;
+      const off = t.el.classList.contains('off');
+      t.el.style.transform = off ? `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)` : `translate(${Math.round(x)}px,${Math.round(y)}px) translate(${x < t.wd + 4 ? '0' : '-100%'},-110%)`;
+      t.el.style.visibility = proj.z < 1 ? 'visible' : 'hidden';
+    }
+  }
+
+  /* ---- camera: frame what is in use, inside the part of the stage the UI leaves free ---- */
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = .12;
+  controls.maxPolarAngle = 1.42; controls.minDistance = 120; controls.maxDistance = 7000;
+  controls.target.set(0, 0, 0);
+  let auto = true;
+  const goal = {t: new THREE.Vector3(), d: 2600};
+  const fd = new THREE.Vector3(), fr = new THREE.Vector3(), fu = new THREE.Vector3(), fc = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  controls.addEventListener('start', () => { auto = false; });
+  controls.addEventListener('change', () => { dirty = true; });
+  function frameBox(b) {
+    const v = visibleRect(), H = stage.clientHeight || 1;
+    const tan = Math.tan(camera.fov * Math.PI / 360), tanV = tan * v.h / H, tanH = tan * v.w / H;
+    goal.t.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2);
+    /* fit the box as the camera sees it from its current angle */
+    fd.copy(camera.position).sub(controls.target).normalize();
+    fr.crossVectors(UP, fd).normalize(); fu.crossVectors(fd, fr);
+    let hx = 0, hy = 0, dep = 0;
+    for (const x of [b.x0 - 20, b.x1 + 20]) for (const z of [b.z0 - 20, b.z1 + 20]) for (const y of [0, 45]) {
+      fc.set(x, y, z).sub(goal.t);
+      hx = Math.max(hx, Math.abs(fc.dot(fr))); hy = Math.max(hy, Math.abs(fc.dot(fu))); dep = Math.max(dep, fc.dot(fd));
+    }
+    goal.d = clamp(Math.max(hx / tanH, hy / tanV) * 1.04 + dep, 200, 6500);
+    auto = true; dirty = true;
+  }
+  function inUseBox() {
+    const b = {x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity};
+    const add = r => { b.x0 = Math.min(b.x0, r.x0); b.x1 = Math.max(b.x1, r.x1); b.z0 = Math.min(b.z0, r.z0); b.z1 = Math.max(b.z1, r.z1); };
+    if (startOrder(S).length < UNITS) add(YARD_RECT);
+    for (const p of S.projects) { const l = layouts.get(p.id); add(l.rect); add({x0: l.yard.x - 20, x1: l.yard.x + 20, z0: l.yard.z - 14, z1: l.yard.z + 14}); }
+    return b;
+  }
+  function resize() {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, COMPACT.matches ? 1.75 : 2));
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    const v = visibleRect();
+    camera.setViewOffset(W, H, Math.round(W / 2 - (v.x + v.w / 2)), Math.round(H / 2 - (v.y + v.h / 2)), W, H);
+    camera.updateProjectionMatrix();
+    dirty = true;
+  }
+  new ResizeObserver(() => { resize(); frameBox(inUseBox()); }).observe(stage);
+
+  /* ---- sync: state to targets, pads, cables, beacons, tags ---- */
+  const cOn = new THREE.Color(0xfdb918), cIdle = new THREE.Color(0xa7aeb8);
+  function sync(layout) {
+    layouts = new Map(S.projects.map(p => [p.id, padLayout(p)]));
+    const order = startOrder(S);
+    for (let u = 0; u < UNITS; u++) {
+      const t = unitTarget(S, u, layouts), un = units[u];
+      if (un.tx !== t.x || un.tz !== t.z) { un.tx = t.x; un.tz = t.z; un.moving = true; }
+      un.beacon.material.color.copy(S.tripped.has(u) ? C_OFF : unitOnline(S, u, order) ? C_ON : C_IDLE);
+    }
+    pads.forEach((pad, site) => {
+      const p = S.projects.find(q => q.site === site);
+      pad.group.visible = !!p;
+      if (!p) return;
+      const l = layouts.get(p.id), r = l.rect;
+      pad.floor.scale.set(r.x1 - r.x0, r.z1 - r.z0, 1);
+      pad.floor.position.set((r.x0 + r.x1) / 2, .05, (r.z0 + r.z1) / 2);
+      setRect(pad.line, r, .4);
+      pad.sw.position.set(l.yard.x, 0, l.yard.z);
+      const pos = [], col = [];
+      for (const u of p.units) {
+        const s = l.slots.get(u), c = unitOnline(S, u, order) ? cOn : cIdle;
+        pos.push(s.x, .5, s.z, s.x, .5, l.edgeZ, s.x, .5, l.edgeZ, l.yard.x, .5, l.edgeZ, l.yard.x, .5, l.edgeZ, l.yard.x, .5, l.yard.z);
+        for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
+      }
+      pad.cables.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      pad.cables.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    });
+    yardLine.visible = order.length < UNITS;
+    writeTags();
+    if (layout) frameBox(inUseBox());
+    dirty = shadowDirty = true;
+  }
+  function focusUnits(list) {
+    const b = {x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity};
+    for (const u of list) { const h = yardHome(u); b.x0 = Math.min(b.x0, h.x - 30); b.x1 = Math.max(b.x1, h.x + 30); b.z0 = Math.min(b.z0, h.z - 60); b.z1 = Math.max(b.z1, h.z + 60); }
+    frameBox(b);
+  }
+
+  /* ---- picking: a tap that is not a drag ---- */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let down = null;
+  canvas.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY}; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
+    down = null;
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(pickable, false)[0];
+    if (hit) tripUnit(hit.object.userData.u);
+  });
+
+  const dir = new THREE.Vector3();
+  function frame(dt) {
+    let moved = false;
+    for (const un of units) {
+      if (!un.moving) continue;
+      const p = un.g.position, k = rm.matches ? 1 : 1 - Math.exp(-dt * 3.2);
+      p.x += (un.tx - p.x) * k; p.z += (un.tz - p.z) * k;
+      if (Math.abs(un.tx - p.x) + Math.abs(un.tz - p.z) < .3) { p.x = un.tx; p.z = un.tz; un.moving = false; }
+      moved = true;
+    }
+    if (moved) { dirty = shadowDirty = true; if (S.tripped.size) writeTags(); }
+    if (auto) {
+      dir.copy(camera.position).sub(controls.target);
+      const d = dir.length(), k = rm.matches ? 1 : 1 - Math.exp(-dt * 3);
+      const nd = d + (goal.d - d) * k;
+      controls.target.lerp(goal.t, k);
+      camera.position.copy(controls.target).addScaledVector(dir.normalize(), nd);
+      if (Math.abs(goal.d - nd) > .5 || controls.target.distanceTo(goal.t) > .5) dirty = true;
+    }
+    controls.update();
+    if (!dirty) return;
+    dirty = false;
+    if (shadowDirty) { sun.target.position.copy(controls.target); sun.position.copy(controls.target).add(new THREE.Vector3(500, 1400, 700)); renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+    renderer.render(scene, camera);
+    placeTags();
+  }
+  function home() {
+    camera.position.set(900, 1100, 1300); controls.target.set(0, 0, 0);
+    frameBox(inUseBox());
+  }
+  resize();
+  frameBox(inUseBox());
+  camera.position.copy(goal.t).add(new THREE.Vector3(.5, .62, .72).normalize().multiplyScalar(goal.d));
+  controls.target.copy(goal.t);
+  return {sync, frame, home, focusUnits, redraw: () => { dirty = true; }};
+}
+
+/* ================= 6. boot: keep the plan across a page refresh ================= */
+const hot = window.claude?.hot;
+function start(saved) {
+  try {
+    if (saved && Array.isArray(saved.projects)) {
+      for (const q of saved.projects.slice(0, MAX_PROJECTS)) {
+        const p = {id: S.nextId++, site: q.site, name: String(q.name || '').slice(0, 24), units: []};
+        if (!(p.site >= 0 && p.site < SITES.length) || S.projects.some(x => x.site === p.site)) continue;
+        S.projects.push(p);
+        (q.counts || []).forEach((n, t) => { if (t < TYPES.length) setCount(S, p.id, t, n | 0); });
+      }
+    }
+  } catch (e) { Object.assign(S, createState()); }
+  renderUI();
+  requestAnimationFrame(frame);
+  init3d();
+}
+hot?.snapshot?.(() => ({projects: (tour ? tour.snapshot.projects : S.projects).map(p => ({site: p.site, name: p.name, counts: TYPES.map((_, t) => countOf(p, t))}))}));
+if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
+</script>
+</body>
+</html>
