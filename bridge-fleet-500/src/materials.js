@@ -1,6 +1,7 @@
 // Runtime-owned PBR palette (GLB material names are the contract, see
 // ../assets/CONTRACT.md) and, on the high tier, the world-space tone and
 // roughness variation that keeps large flat faces from looking like plastic.
+// Bare steel is smooth instead, and reflects its own, higher-contrast surroundings.
 import {Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping} from '../vendor/three.bundle.js';
 
 export const FT = 3.28084; /* model metres to page feet */
@@ -10,11 +11,13 @@ const PALETTE = {
   navy: ['#001232', .42, .15],
   blue: ['#1a6fcf', .44, .1],
   blue_deep: ['#123f93', .44, .12],
+  red: ['#d8232f', .44, .08],
+  wrap: ['#eef1f4', .42, 0], /* satin vinyl; white under the printed image, see get() */
   white: ['#eef1f4', .5, 0],
   white_dark: ['#d3d7de', .54, 0],
   graphite: ['#565c63', .52, .3],
-  steel_brushed: ['#b4b8bc', .4, .6],
-  aluminium: ['#bfc3c6', .46, .5],
+  steel_brushed: ['#bdc5ce', .3, .85], /* galvanised sheet, cool */
+  aluminium: ['#cad0d6', .34, .8],
   rubber: ['#303237', .82, 0],
   concrete: ['#d6d8d8', .88, 0],
   aggregate: ['#c9cbcb', .95, 0],
@@ -60,6 +63,7 @@ function noiseTexture() {
   return texture;
 }
 
+const BARE_METAL = new Set(['steel_brushed', 'aluminium']);
 const uNoise = {value: null};
 
 function addDetail(material) {
@@ -90,18 +94,31 @@ float glNoise(vec3 p) {
 
 export function createMaterials() {
   const cache = new Map();
+  let metalEnvironment = null;
+  const reflect = material => {
+    if (!BARE_METAL.has(material.name)) return;
+    material.envMap = metalEnvironment;
+    material.needsUpdate = true;
+  };
   return {
+    /* at start, and again after a lost context */
+    setMetalEnvironment(texture) {
+      metalEnvironment = texture;
+      cache.forEach(reflect);
+    },
     dispose() {
       cache.forEach(material => material.dispose());
       cache.clear();
     },
-    get(name, ao, detail) {
-      const key = `${name}|${ao?.uuid}|${detail}`;
+    get(name, ao, detail, wrap) {
+      const map = name === 'wrap' ? wrap || null : null;
+      const key = `${name}|${ao?.uuid}|${map?.uuid}|${detail}`;
       let material = cache.get(key);
       if (material) return material;
       const [color, roughness, metalness] = PALETTE[name] || PALETTE.white;
-      material = new MeshStandardMaterial({name, color: new Color(color), roughness, metalness, aoMap: ao, aoMapIntensity: .9});
-      if (detail) {
+      material = new MeshStandardMaterial({name, color: new Color(map ? '#ffffff' : color), map, roughness, metalness, aoMap: ao, aoMapIntensity: .9});
+      reflect(material);
+      if (detail && !BARE_METAL.has(name)) {
         uNoise.value ||= noiseTexture();
         addDetail(material);
       }

@@ -1,5 +1,5 @@
 // End-to-end check of the page from a plain static server, on the real GPU. The parts
-// run in parallel; frame rate is measured afterwards, with nothing else on the GPU.
+// run four at a time; frame rate is measured afterwards, with nothing else on the GPU.
 //   node check.mjs [--shots DIR] [--only NAME,NAME]      MODELS_DIR=... serves another models folder
 import {createServer} from 'node:http';
 import {readFile, mkdir} from 'node:fs/promises';
@@ -291,6 +291,211 @@ async function tour(tag, view, reducedMotion, exits = reducedMotion) {
   await context.close();
 }
 
+/* ---------------- trailer wraps (see ../assets/CONTRACT.md) ---------------- */
+const WRAPPED = ['m35', 'smt130', 'smt60'];
+/* What each package's wrapped faces carry, read from the meshes in the scene. UV1 is
+   judged only on faces a viewer can see: not ones facing down, not slivers narrower than
+   4 px at the closest approach the camera allows, not ones with other geometry of the
+   same package within 2 ft in front of them (backs of door panels and the like), and not
+   ones shut inside it (inner sides of walls: no way out, straight ahead or 45 degrees to
+   either side or upwards). The largest visible wall is then judged again with its UV1 deliberately mirrored, and
+   collapsed to a line, to prove that both faults are caught. End walls may be plain,
+   except on the SMT60, whose ends have artwork (see ../assets/CONTRACT.md). */
+const readWraps = page => page.evaluate(async () => {
+  const {Raycaster, Vector3, Mesh, MeshBasicMaterial} = await import('./vendor/three.bundle.js');
+  const {camera, units} = window.fleet3d.parts();
+  /* feet per pixel at the minimum distance, 120 ft */
+  const pixel = 2 * 120 * Math.tan(camera.fov * Math.PI / 360) / document.getElementById('view').clientHeight;
+  const both = new MeshBasicMaterial({side: 2}), ray = new Raycaster(), UP = new Vector3(0, 1, 0);
+  return units.map(meshes => {
+    const out = {meshes: 0, mapped: 0, uv1: 0, outside: 0, height: 0, maps: [], colours: [], seen: 0, down: 0, slivers: 0, hidden: 0, mirrored: 0, upsideDown: 0, collapsedFt2: 0, plainEndFt2: 0, selfTest: null};
+    const solid = meshes.map(mesh => {
+      const probe = new Mesh(mesh.geometry, both);
+      mesh.getMatrixAt(0, probe.matrixWorld);
+      mesh.geometry.computeBoundingBox();
+      out.height = Math.max(out.height, mesh.geometry.boundingBox.clone().applyMatrix4(probe.matrixWorld).max.y);
+      return probe;
+    });
+    /* corners in feet with their UV1 in texels; the verdict on one visible face */
+    const judge = ([a, b, c], normal, W, H) => {
+      const du1 = (b.u - a.u) * W, dv1 = (b.v - a.v) * H, du2 = (c.u - a.u) * W, dv2 = (c.v - a.v) * H;
+      const det = du1 * dv2 - du2 * dv1;
+      const longest = Math.max(Math.hypot(du1, dv1), Math.hypot(du2, dv2), Math.hypot(du2 - du1, dv2 - dv1));
+      const wall = Math.abs(normal.y) < .3;
+      if (longest < 1 || Math.abs(det) / longest < 1) return wall ? 'collapsed' : 'flat';
+      /* v runs down the image, so a face that reads correctly from outside has det < 0 */
+      if (det > 0) return 'mirrored';
+      /* on a wall, the image's downward direction (dP/dv) must point down */
+      if (wall && (du1 * (c.p.y - a.p.y) - du2 * (b.p.y - a.p.y)) / det > 1e-4) return 'upsideDown';
+      return 'good';
+    };
+    let biggest = null;
+    meshes.forEach((mesh, n) => {
+      if (mesh.material.name !== 'wrap') return;
+      out.meshes++;
+      out.colours.push(mesh.material.color.getHexString());
+      const map = mesh.material.map, g = mesh.geometry, uv = g.getAttribute('uv1'), pos = g.getAttribute('position'), index = g.index;
+      if (!map) return;
+      out.mapped++;
+      const {width: W, height: H} = map.image;
+      out.maps.push({channel: map.channel, colorSpace: map.colorSpace, anisotropy: map.anisotropy, flipY: map.flipY, mipmaps: map.generateMipmaps, width: W, height: H, ao: mesh.material.aoMap?.channel});
+      if (!uv) return;
+      out.uv1++;
+      for (let i = 0; i < uv.count; i++) if (uv.getX(i) < -.001 || uv.getX(i) > 1.001 || uv.getY(i) < -.001 || uv.getY(i) > 1.001) out.outside++;
+      for (let i = 0; i < (index ? index.count : pos.count); i += 3) {
+        const corners = [0, 1, 2].map(k => {
+          const j = index ? index.getX(i + k) : i + k;
+          return {p: new Vector3().fromBufferAttribute(pos, j).applyMatrix4(solid[n].matrixWorld), u: uv.getX(j), v: uv.getY(j)};
+        });
+        const [a, b, c] = corners;
+        const normal = b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p));
+        const area = normal.length() / 2, edge = Math.max(a.p.distanceTo(b.p), b.p.distanceTo(c.p), c.p.distanceTo(a.p));
+        normal.normalize();
+        if (normal.y < -.3) { out.down++; continue; }
+        if (!edge || 2 * area / edge < 4 * pixel) { out.slivers++; continue; }
+        const from = a.p.clone().add(b.p).add(c.p).divideScalar(3).addScaledVector(normal, .02);
+        const blocked = (direction, far) => { ray.set(from, direction); ray.far = far; return ray.intersectObjects(solid, false).length > 0; };
+        const side = new Vector3().crossVectors(UP, normal).normalize();
+        const escapes = () => [normal, normal.clone().add(side), normal.clone().sub(side), normal.clone().add(UP)].some(d => !blocked(d.clone().normalize(), Infinity));
+        if (blocked(normal, 2) || !escapes()) { out.hidden++; continue; }
+        out.seen++;
+        const verdict = judge(corners, normal, W, H);
+        if (verdict === 'mirrored') out.mirrored++;
+        if (verdict === 'upsideDown') out.upsideDown++;
+        if (verdict === 'collapsed') {
+          const local = normal.clone().transformDirection(solid[n].matrixWorld.clone().invert());
+          out[Math.abs(local.z) > .9 ? 'plainEndFt2' : 'collapsedFt2'] += area;
+        }
+        if (verdict === 'good' && Math.abs(normal.y) < .3 && area > (biggest?.area || 0)) biggest = {corners, normal, area, W, H};
+      }
+    });
+    if (biggest) {
+      const {corners, normal, area, W, H} = biggest;
+      const mean = key => (corners[0][key] + corners[1][key] + corners[2][key]) / 3, u = mean('u'), v = mean('v');
+      out.selfTest = {
+        ft2: Math.round(area),
+        mirrored: judge(corners.map(c => ({...c, u: 2 * u - c.u})), normal, W, H),
+        collapsed: judge(corners.map(c => ({...c, v})), normal, W, H)
+      };
+    }
+    return out;
+  });
+});
+
+/* the wrapped pixels are those that change when the images are taken off; a lost
+   context must leave them as they were */
+async function restored(page) {
+  const lose = async () => {
+    await page.evaluate(() => { const x = document.getElementById('view').getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 300); });
+    await sleep(3000);
+    return (await page.screenshot()).toString('base64');
+  };
+  await sleep(1500);
+  const before = (await page.screenshot()).toString('base64');
+  await page.evaluate(() => {
+    window.taken = window.fleet3d.parts().units.flat().filter(m => m.material.name === 'wrap').map(m => [m.material, m.material.map]);
+    for (const [material] of window.taken) { material.map = null; material.color.set('#eef1f4'); material.needsUpdate = true; }
+  });
+  const bare = await lose();
+  await page.evaluate(() => { for (const [material, map] of window.taken) { material.map = map; material.color.set('#ffffff'); material.needsUpdate = true; } });
+  const after = await lose();
+  return page.evaluate(async shots => {
+    const [a, b, c] = await Promise.all(shots.map(async data => {
+      const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, image.width, image.height).data;
+    }));
+    const apart = (x, y, i) => Math.max(Math.abs(x[i] - y[i]), Math.abs(x[i + 1] - y[i + 1]), Math.abs(x[i + 2] - y[i + 2]));
+    let wrapped = 0, changed = 0;
+    for (let i = 0; i < a.length; i += 4) if (apart(a, b, i) > 24) { wrapped++; if (apart(a, c, i) > 12) changed++; }
+    return {wrapped, changed};
+  }, [before, bare, after]);
+}
+
+async function wraps(tag, view, query, low) {
+  const ok = reporter(tag);
+  const {context, page, problems, transfer} = await open(view, {query});
+  await rest(page);
+  const manifest = await page.evaluate(() => fetch('models/manifest.json').then(r => r.json()));
+  const found = await readWraps(page);
+  WRAPPED.forEach((name, t) => {
+    const full = manifest.assets[name]?.wrap, lite = manifest.assets[name + '_lo']?.wrap, w = found[t];
+    ok(!!full && !!lite && full.bytes <= 350e3 && lite.bytes <= 110e3, `${name}: manifest has both wraps within limits (${full?.bytes} B, ${lite?.bytes} B)`);
+    const want = low ? lite : full;
+    ok(!!want && transfer.files.some(f => f[0].endsWith('models/' + want.file)), `${name}: this tier fetched ${want?.file}`);
+    ok(w.meshes > 0 && w.mapped === w.meshes && w.uv1 === w.meshes, `${name}: ${w.mapped}/${w.meshes} wrap materials carry a map, ${w.uv1} with UV1`);
+    const map = w.maps[0];
+    ok(!!map && map.channel === 1 && map.ao === 0 && map.colorSpace === 'srgb' && !map.flipY && map.mipmaps && map.anisotropy === (low ? 4 : 8) && map.width === want?.width && map.height === want?.height,
+      `${name}: sampling ${JSON.stringify(map)}`);
+    ok(w.seen > 0 && !w.outside && !w.mirrored && !w.upsideDown && w.collapsedFt2 < 4 && (name !== 'smt60' || w.plainEndFt2 < 4),
+      `${name}: UV1 on ${w.seen} visible triangles (skipped ${w.down} facing down, ${w.slivers} slivers, ${w.hidden} hidden): ${w.outside} points outside the image, ${w.mirrored} mirrored, ${w.upsideDown} upside down, ${w.collapsedFt2.toFixed(1)} sq ft of side wall collapsed to a line, ${w.plainEndFt2.toFixed(1)} sq ft of plain end wall`);
+    ok(w.selfTest?.mirrored === 'mirrored' && w.selfTest?.collapsed === 'collapsed', `${name}: self-test, its largest wall triangle (${w.selfTest?.ft2} sq ft) mirrored is judged '${w.selfTest?.mirrored}', collapsed '${w.selfTest?.collapsed}'`);
+    ok(w.height > 0 && w.height <= 45, `${name}: ${w.height.toFixed(1)} ft tall, inside the 45 ft framing height`);
+  });
+  if (low) ok(transfer.bytes < 4e6, `first view with wraps ${(transfer.bytes / 1e6).toFixed(2)} MB, under 4 MB`);
+  const lost = await restored(page);
+  ok(lost.wrapped > 500 && lost.changed <= lost.wrapped * .01, `after a lost context ${lost.changed} of ${lost.wrapped} wrapped pixels differ`);
+  await page.screenshot({path: join(shots, `${view.width}x${view.height}-wraps.png`)});
+  ok(!problems.length, 'no console errors or failed requests ' + problems.join(' | '));
+  await context.close();
+}
+
+/* a package whose manifest entry has no wrap still renders */
+async function unwrapped() {
+  const ok = reporter('unwrapped');
+  const {context, page, problems} = await open({width: 1280, height: 760}, {query: '?tier=high',
+    before: page => page.route('**/models/manifest.json', async route => {
+      const manifest = await (await route.fetch()).json();
+      for (const entry of Object.values(manifest.assets)) delete entry.wrap;
+      await route.fulfill({json: manifest});
+    })});
+  await rest(page);
+  const found = await readWraps(page);
+  ok(found.every(w => w.meshes > 0 && !w.mapped && w.colours.every(c => c === 'eef1f4')), `no wrap images: ${found.map(w => w.meshes).join('/')} wrap meshes, no map, fallback colour ${[...new Set(found.flatMap(w => w.colours))]}`);
+  ok((await page.evaluate(() => window.fleet3d.info().calls)) > 20, 'and the fleet draws');
+  await page.screenshot({path: join(shots, 'unwrapped.png')});
+  ok(!problems.length, 'no console errors ' + problems.join(' | '));
+  await context.close();
+}
+
+/* a wrap image that is listed but fails to load costs that package its print, nothing more */
+async function missingWrap(tag, view, gone, swap) {
+  const ok = reporter(tag);
+  const said = [];
+  const {context, page, problems} = await open(view, {before: async page => {
+    page.on('console', m => said.push([m.type(), m.text()]));
+    for (const file of gone) await page.route('**/models/' + file, route => route.fulfill({status: 404}));
+  }});
+  const holds = async when => {
+    await rest(page);
+    const found = await readWraps(page);
+    const [bare, ...others] = found;
+    ok(bare.meshes > 0 && !bare.mapped && bare.colours.every(c => c === 'eef1f4') && others.every(w => w.meshes > 0 && w.mapped === w.meshes),
+      `${when}: m35 draws plain, the other wraps load (${found.map(w => `${w.mapped}/${w.meshes}`).join(' ')})`);
+    ok((await page.evaluate(() => window.fleet3d.info().calls)) > 20 && !(await page.locator('#msg3d').isVisible()), `${when}: the fleet draws`);
+  };
+  await holds('first load');
+  if (swap) {
+    await page.evaluate(() => {
+      let i = 0;
+      window.mover = setInterval(() => document.querySelector(`[data-preset=${['campus', 'five', 'three'][i++ % 3]}]`).click(), 900);
+      window.burn = true;
+      const step = () => { const end = performance.now() + 55; while (performance.now() < end); if (window.burn) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    const swapped = await page.waitForFunction(() => window.fleet3d.info().low, null, {timeout: 40000}).then(() => true, () => false);
+    await page.evaluate(() => { window.burn = false; clearInterval(window.mover); });
+    ok(swapped, 'swaps to _lo with its wrap missing too');
+    await holds('after the swap');
+  }
+  ok(said.some(([type, text]) => type === 'info' && /^Wrap unavailable/.test(text)), 'the page says so with console.info');
+  /* the browser reports the 404 itself; anything else would be ours */
+  const ours = problems.filter(p => !/^Wrap unavailable|Failed to load resource|^404 /.test(p));
+  ok(!ours.length, 'no other errors ' + ours.join(' | '));
+  await context.close();
+}
+
 /* ---------------- tiers, resolution, slow network ---------------- */
 async function tiers() {
   const ok = reporter('tiers');
@@ -298,6 +503,13 @@ async function tiers() {
   const {info} = helpers(page);
   await rest(page);
   await sleep(1500);
+  /* note which wrap textures the full tier holds, to see them released */
+  const held = await page.evaluate(() => {
+    const maps = new Set(window.fleet3d.parts().units.flat().map(m => m.material.name === 'wrap' && m.material.map).filter(Boolean));
+    window.released = 0;
+    for (const map of maps) map.addEventListener('dispose', () => window.released++);
+    return maps.size;
+  });
   /* keep the view moving, so that frames are continuous */
   await page.evaluate(() => { const keys = ['campus', 'five', 'three']; let i = 0; window.mover = setInterval(() => document.querySelector(`[data-preset=${keys[i++ % 3]}]`).click(), 900); });
   await sleep(1500);
@@ -309,6 +521,8 @@ async function tiers() {
   ok(swapped, 'steady slowness swaps to _lo without a reload');
   await page.evaluate(() => { window.burn = false; clearInterval(window.mover); });
   await rest(page);
+  const swap = await page.evaluate(() => ({released: window.released, lite: window.fleet3d.parts().units.flat().filter(m => m.material.name === 'wrap' && m.material.map?.anisotropy === 4).length}));
+  ok(held === 3 && swap.released === held && swap.lite > 0, `the swap releases ${swap.released} of ${held} full wraps and maps the _lo ones (${swap.lite} meshes)`);
   const tappable = await page.evaluate(() => [...Array(27).keys()].some(u => window.fleet3d.screenOf(u).hit === u));
   ok(tappable, `_lo units still pick (${(await info()).triangles} triangles)`);
   await page.screenshot({path: join(shots, 'tier-swapped.png')});
@@ -375,6 +589,11 @@ const parts = {
   desktop: () => basics('desktop', desk, '?tier=high'),
   phone: () => basics('phone', phone, ''),
   picks,
+  'wraps-desktop': () => wraps('wraps-desktop', desk, '?tier=high', false),
+  'wraps-phone': () => wraps('wraps-phone', phone, '', true),
+  unwrapped,
+  'missing-wrap': () => missingWrap('missing-wrap', {width: 1280, height: 760}, ['m35_wrap.webp', 'm35_lo_wrap.webp'], true),
+  'missing-wrap-phone': () => missingWrap('missing-wrap-phone', {width: 390, height: 780}, ['m35_lo_wrap.webp'], false),
   'tour-desktop': () => tour('tour-desktop', desk, false),
   'tour-phone': () => tour('tour-phone', phone, false),
   'exits-desktop': () => tour('exits-desktop', desk, false, true),
@@ -387,10 +606,15 @@ const parts = {
 const only = process.argv.indexOf('--only') > 0 ? process.argv[process.argv.indexOf('--only') + 1].split(',') : Object.keys(parts).concat('fps');
 const started = Date.now();
 try {
-  await Promise.all(Object.entries(parts).filter(([name]) => only.includes(name)).map(async ([name, run]) => {
-    try { await run(); }
-    catch (e) { failures++; console.log(`FAIL [${name}] ${e.message.split('\n')[0]}`); }
-    console.log(`     [${name}] done at ${Math.round((Date.now() - started) / 1000)} s`);
+  /* four at a time: more pages than that run an 8 GB GPU out of memory, and every context is lost */
+  const queue = Object.entries(parts).filter(([name]) => only.includes(name));
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    while (queue.length) {
+      const [name, run] = queue.shift();
+      try { await run(); }
+      catch (e) { failures++; console.log(`FAIL [${name}] ${e.message.split('\n')[0]}`); }
+      console.log(`     [${name}] done at ${Math.round((Date.now() - started) / 1000)} s`);
+    }
   }));
   if (only.includes('fps')) for (const view of [desk, phone]) await frameRate(view);
 } finally {

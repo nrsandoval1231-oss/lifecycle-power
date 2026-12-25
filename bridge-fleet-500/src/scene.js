@@ -7,7 +7,7 @@ import {
   PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShaderMaterial, ShadowMaterial, Vector2, Vector3, WebGLRenderer
 } from '../vendor/three.bundle.js';
 import {createSource} from './assets.js';
-import {createEnvironment, createKeyLight, fitShadow} from './environment.js';
+import {createEnvironment, createKeyLight, createMetalEnvironment, fitShadow} from './environment.js';
 import {createMaterials, FT} from './materials.js';
 
 const PAGE = 0xeef0f2;
@@ -61,6 +61,8 @@ export async function createScene(app) {
 
   /* ---- instanced packages ---- */
   const materials = createMaterials();
+  let metalEnvironment = createMetalEnvironment(renderer);
+  materials.setMetalEnvironment(metalEnvironment.texture);
   const ZERO = new Matrix4().makeScale(0, 0, 0);
   const place = new Matrix4(), out = new Matrix4();
   function instanced(geometry, material, count) {
@@ -87,7 +89,7 @@ export async function createScene(app) {
   function makeSet(name, count, {casts = true} = {}) {
     const asset = assets[name];
     const meshes = asset.parts.map(part => {
-      const mesh = instanced(part.geometry, materials.get(part.material, asset.ao, !low), count);
+      const mesh = instanced(part.geometry, materials.get(part.material, asset.ao, !low, asset.wrap), count);
       mesh.castShadow = casts; mesh.receiveShadow = true;
       mesh.userData.part = part.matrix;
       return mesh;
@@ -475,6 +477,8 @@ export async function createScene(app) {
     lost = false;
     environment = createEnvironment(renderer);
     scene.environment = environment.texture;
+    metalEnvironment = createMetalEnvironment(renderer);
+    materials.setMetalEnvironment(metalEnvironment.texture);
     dirty = shadowDirty = true;
     settle(1500);
   });
@@ -504,7 +508,7 @@ export async function createScene(app) {
       const next = await source.loadAll(true);
       disposeSets();
       materials.dispose();
-      for (const old of Object.values(assets)) { old.parts.forEach(part => part.geometry.dispose()); old.ao?.dispose(); }
+      for (const old of Object.values(assets)) { old.parts.forEach(part => part.geometry.dispose()); old.ao?.dispose(); old.wrap?.dispose(); }
       assets = next; low = true;
       sun.shadow.mapSize.set(2048, 2048); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.userData.fit = null;
       makeSets();

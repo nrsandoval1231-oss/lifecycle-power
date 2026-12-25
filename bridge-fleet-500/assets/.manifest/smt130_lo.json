@@ -1,18 +1,18 @@
 {
   "file": "smt130_lo.glb",
-  "bytes": 207776,
-  "sha256": "df1820f1ca31b1e82ca9efea43f501eccde6e1010261281b0a9285d78119fc6c",
-  "triangles": 15684,
+  "bytes": 97488,
+  "sha256": "dccea2568fa47be0f846985650281a4e7a79680dafa833aaf564878d7f3a7d1b",
+  "triangles": 5296,
   "extents": {
     "min": [
-      -2.67,
+      -2.675,
       0,
       -13.62
     ],
     "max": [
       2.67,
-      4.285,
-      13.622
+      7.25,
+      13.45
     ]
   },
   "nodes": {
@@ -22,18 +22,25 @@
         0,
         0
       ],
-      "triangles": 15684,
+      "triangles": 5296,
       "beacon": [
         -1.145,
         5,
-        -3
+        2.6
       ]
     }
+  },
+  "wrap": {
+    "file": "smt130_lo_wrap.webp",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 88946,
+    "sha256": "991160cf7539c9be9f7c84f8db097199ea52ece1d0c8cbc995988f2265b22fda"
   },
   "ao": {
     "file": "smt130_lo_ao.webp",
     "size": 512,
-    "bytes": 32858,
-    "sha256": "306212694e9e6abfc51051a0aa56bd1edc0365b5474ff79b545ba7ffb21751d9"
+    "bytes": 21432,
+    "sha256": "4fad053c27f82f08d2f9be4ed056aae44d5973c38182264a7a732e499afea780"
   }
 }

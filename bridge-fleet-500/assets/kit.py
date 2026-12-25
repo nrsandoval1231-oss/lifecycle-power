@@ -94,7 +94,7 @@ def enclosure(n, x, z0, z1, half, y0, y1, mat="blue", trim="navy", pitch=1.2, ro
     if roof_seams:
         z = z0 + 0.35
         while z < z1 - 0.2:
-            lib.box(n, "blue_deep" if mat == "blue" else "white_dark", (x, y1 + 0.008, z), (2 * half - 0.3, 0.018, 0.06), bevel=0, micro=True)
+            lib.box(n, "blue_deep" if mat in ("blue", "wrap") else "white_dark", (x, y1 + 0.008, z), (2 * half - 0.3, 0.018, 0.06), bevel=0, micro=True)
             z += 0.75
     for z in (z0 + 0.4, z1 - 0.4):
         for s in (-1, 1):

@@ -36,13 +36,13 @@ def turbine_trailer(n):
 
     # turbine enclosure
     z0, z1 = -0.6, 8.2
-    kit.enclosure(n, x, z0, z1, 1.66, DECK, 4.85, pitch=1.25)
-    kit.doors(n, x, 1.66, (0.55, 1.75), 2.9, w=0.85, h=2.15)
-    kit.doors(n, x, 1.66, (5.4, 6.6), 2.9, w=0.85, h=2.15, window=True)
+    kit.enclosure(n, x, z0, z1, 1.66, DECK, 4.85, mat="wrap", pitch=1.25)
+    kit.doors(n, x, 1.66, (0.55, 1.75), 2.9, w=0.85, h=2.15, panel="wrap")
+    kit.doors(n, x, 1.66, (5.4, 6.6), 2.9, w=0.85, h=2.15, window=True, panel="wrap")
     kit.vents(n, x, 1.66, 3.6, 3.85, 1.9, 1.35)
     kit.vents(n, x, 1.66, 7.5, 3.9, 1.0, 1.1)
     for s in (-1, 1):
-        lib.door(n, (x + s * 1.66, 2.3, 3.6), "+x" if s > 0 else "-x", 1.5, 1.0)
+        lib.door(n, (x + s * 1.66, 2.3, 3.6), "+x" if s > 0 else "-x", 1.5, 1.0, panel="wrap")
         lib.box(n, "gold", (x + s * 1.667, DECK + 0.14, (z0 + z1) / 2), (0.012, 0.06, z1 - z0 - 0.3), bevel=0)
 
     # inlet filter house with stacked hoods, then the plenum into the enclosure
@@ -107,12 +107,11 @@ def generator_trailer(n):
             for z in (z0 + 0.4, z1 - 0.4):
                 lib.box(n, "steel_brushed", (x + s * 1.628, 1.0, z), (0.012, 0.06, 0.18), bevel=0, micro=True)
     z0, z1 = -15.0, -1.7
-    kit.enclosure(n, x, z0, z1, 1.64, DECK, 4.6, pitch=1.25)
-    kit.doors(n, x, 1.64, (-14.1, -12.95), 2.9, w=0.85, h=2.15)
-    kit.doors(n, x, 1.64, (-3.65, -2.55), 2.9, w=0.85, h=2.15)
+    kit.enclosure(n, x, z0, z1, 1.64, DECK, 4.6, mat="wrap", pitch=1.25)
+    kit.doors(n, x, 1.64, (-14.1, -12.95), 2.9, w=0.85, h=2.15, panel="wrap")
+    kit.doors(n, x, 1.64, (-3.65, -2.55), 2.9, w=0.85, h=2.15, panel="wrap")
     kit.vents(n, x, 1.64, -11.1, 3.5, 2.0, 1.7)
     kit.vents(n, x, 1.64, -5.6, 3.5, 2.0, 1.7)
-    kit.doors(n, x, 1.64, (-8.9, -7.8), 2.9, w=0.85, h=2.15)
     for s in (-1, 1):
         lib.box(n, "gold", (x + s * 1.647, DECK + 0.14, (z0 + z1) / 2), (0.012, 0.06, z1 - z0 - 0.3), bevel=0)
     # generator air inlet and outlet hoods on the roof
@@ -147,10 +146,9 @@ def control_house(n):
         for s in (-1, 1):
             kit.jack(n, x + s * 1.36, z, SDECK - 0.15)
     y1 = 4.45
-    kit.enclosure(n, x, z0, z1, 1.45, SDECK + 0.12, y1, mat="white", trim="white_dark", pitch=1.4)
-    lib.band(n, SDECK + 0.62, "white", "blue_deep", y0=SDECK)
-    kit.doors(n, x, 1.45, (5.0, 11.4), SDECK + 1.3, w=0.95, h=2.15, panel="white", trim="navy", sides=(1,), window=True)
-    kit.doors(n, x, 1.45, (8.2,), SDECK + 1.3, w=0.95, h=2.15, panel="white", trim="navy", sides=(-1,))
+    kit.enclosure(n, x, z0, z1, 1.45, SDECK + 0.12, y1, mat="wrap", trim="white_dark", pitch=1.4)
+    kit.doors(n, x, 1.45, (5.0, 11.4), SDECK + 1.3, w=0.95, h=2.15, panel="wrap", trim="white_dark", sides=(1,), window=True)
+    kit.doors(n, x, 1.45, (8.2,), SDECK + 1.3, w=0.95, h=2.15, panel="wrap", trim="white_dark", sides=(-1,))
     for z in (2.6, 8.2, 13.6):
         lib.louvres(n, (x + 1.45, 3.1, z), "+x", 1.1, 0.95, 0.12, frame="white_dark", depth=0.04)
     for z in (3.6, 12.8):
@@ -258,7 +256,6 @@ def m35(a):
         part(t)
         lib.merge(n, t)
     links(n)
-    lib.band(n, 2.35, "blue", "blue_deep", y0=DECK)
 
 
 def check(a):

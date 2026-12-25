@@ -1,8 +1,8 @@
 {
   "file": "m35.glb",
-  "bytes": 563284,
-  "sha256": "93a4ec0e7a947ad2da5bef5778e68e1b47e36107a81f5b3fc1eb8c0d546d15fe",
-  "triangles": 47326,
+  "bytes": 581928,
+  "sha256": "8a2450e5f9d71c81ee4e8d30f376ded9949fcf90a98bbf8ab7d037e96e5fe13f",
+  "triangles": 45158,
   "extents": {
     "min": [
       -5.4,
@@ -22,7 +22,7 @@
         0,
         0
       ],
-      "triangles": 47326,
+      "triangles": 45158,
       "beacon": [
         -2.4,
         5.55,
@@ -30,11 +30,18 @@
       ]
     }
   },
+  "wrap": {
+    "file": "m35_wrap.webp",
+    "width": 2048,
+    "height": 1408,
+    "bytes": 130434,
+    "sha256": "328196372f0eb3bade3949ac284913bfdcd66158920f448226ed08985f7e0f4e"
+  },
   "ao": {
     "file": "m35_ao.webp",
     "size": 1024,
-    "bytes": 105218,
-    "sha256": "19bdfb3b7890e86410b5429c7b5e11d5156e6619ef6220f0ce0b4a042a77a240"
+    "bytes": 103474,
+    "sha256": "556036b6ae29249d584c1404c21a52361e0f9396ed97594d28d828245bbd5167"
   },
   "contact": {
     "x0": -7.4,
@@ -44,7 +51,7 @@
     "width": 212,
     "height": 512,
     "file": "m35_contact.webp",
-    "bytes": 4852,
-    "sha256": "fa53f8d109ab704a4cd83dc8f77ad8b6dc20d64c65ef565cfd564ea591320fe6"
+    "bytes": 4866,
+    "sha256": "d033217ef9c47c20e9a75ec967bd72bd0e8b74efe3967847083e27cbc8b57191"
   }
 }

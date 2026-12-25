@@ -18,6 +18,11 @@ must be served over HTTP (`file://` will not load the modules or models):
 | `vendor/` | bundled three.js and meshopt decoder, with licences |
 | `tools/` | vendor bundling and the browser check |
 
+The three packages carry the trailer wrap: faces with material `wrap` take their
+colour from the image named by the manifest entry's `wrap`, mapped by UV1. A
+package without one, or whose image fails to load, still draws, in plain white.
+Bare steel reflects its own, higher-contrast sky, so that it reads as metal.
+
 ## Quality tiers
 
 Phones (narrow or coarse-pointer) load the `_lo` models. Elsewhere the full tier

@@ -55,12 +55,21 @@ for (const script of scripts) {
   for (const line of log.split(/\r?\n/)) if (/^(ASSET|Error|Warning:|Traceback)/.test(line)) console.log(line);
 }
 
+// The wraps are flat artwork, drawn by system Python (Pillow and numpy).
+const metas = fs.readdirSync(raw).filter((f) => f.endsWith(".meta.json"));
+const wraps = [...new Set(metas.map((f) => JSON.parse(fs.readFileSync(path.join(raw, f), "utf8")))
+  .filter((m) => m.wrap).map((m) => m.name.replace(/_lo$/, "")))];
+if (wraps.length) {
+  const log = run(process.env.PYTHON || "python", [path.join(here, "wrap_art.py"), "--raw", raw, ...wraps]);
+  for (const line of log.split(/\r?\n/)) if (line.startsWith("ASSET")) console.log(line);
+}
+
 const file = (name) => {
   const data = fs.readFileSync(path.join(out, name));
   return { file: name, bytes: data.length, sha256: createHash("sha256").update(data).digest("hex") };
 };
 
-for (const metaName of fs.readdirSync(raw).filter((f) => f.endsWith(".meta.json"))) {
+for (const metaName of metas) {
   const meta = JSON.parse(fs.readFileSync(path.join(raw, metaName), "utf8"));
   const glb = `${meta.name}.glb`;
   const args = ["--yes", GLTF_TRANSFORM, "meshopt", path.join(raw, glb), path.join(out, glb),
@@ -69,7 +78,7 @@ for (const metaName of fs.readdirSync(raw).filter((f) => f.endsWith(".meta.json"
   else run("npx", args);
   const entry = { ...file(glb), triangles: meta.triangles, extents: meta.extents, nodes: meta.nodes };
   if (meta.states) entry.states = meta.states;
-  for (const key of Object.keys(meta).filter((k) => k === "ao" || k.startsWith("contact"))) {
+  for (const key of Object.keys(meta).filter((k) => k === "ao" || k === "wrap" || k.startsWith("contact"))) {
     fs.copyFileSync(path.join(raw, meta[key].file), path.join(out, meta[key].file));
     entry[key] = { ...meta[key], ...file(meta[key].file) };
   }

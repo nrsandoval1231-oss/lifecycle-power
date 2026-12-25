@@ -12,8 +12,10 @@ import argparse
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +29,7 @@ import pad_tile
 import smt130
 import smt60
 import switchyard
+import wrap_layout
 
 FT = 0.3048
 PAGE = "#eef0f2"
@@ -109,6 +112,37 @@ def studio(samples, size=(2560, 1440), fade=(60.0, 260.0), centre=(0, 0)):
 
 
 _PROTOS = {}
+_WRAPS = []
+
+
+def wraps_dir():
+    """Scratch folder for the wrap images, made on first use; main() removes it."""
+    if not _WRAPS:
+        _WRAPS.append(tempfile.mkdtemp(prefix="bf500-wraps-"))
+    return _WRAPS[0]
+
+
+def apply_wrap(name, a, objs):
+    """UV1 and the wrap artwork on the faces marked `wrap`."""
+    folder = wraps_dir()
+    path = os.path.join(folder, name + "_wrap.webp")
+    if not os.path.exists(path):  # drawn by system Python, which has Pillow
+        subprocess.run([os.environ.get("PYTHON", "python"), os.path.join(HERE, "wrap_art.py"), "--raw", folder, name], check=True)
+    lib.wrap_uv(a, objs)
+    m = lib.mat("wrap").copy()
+    nt = m.node_tree
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = "wrap"
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(path, check_existing=True)
+    tex.extension = "EXTEND"
+    nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
+    nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    for o in objs.values():
+        for i, slot in enumerate(o.data.materials):
+            if slot.name == "wrap":
+                o.data.materials[i] = m
+
 
 
 def proto(name):
@@ -121,6 +155,8 @@ def proto(name):
             if key in a.nodes:
                 lib.cull_down_faces(a.nodes[key])
         objs = lib.realise(a)
+        if name in wrap_layout.LAYOUT:
+            apply_wrap(name, a, objs)
         ob = objs[name]
         col = bpy.context.scene.collection
         col.objects.unlink(ob.parent)
@@ -266,13 +302,17 @@ def main():
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
     size = (round(2560 * args.scale), round(1440 * args.scale))
-    for name, fn in STILLS.items():
-        if args.only and args.only != name:
-            continue
-        fn(page, args.samples, size)
-        bpy.context.scene.render.filepath = os.path.join(out, name + ".png")
-        bpy.ops.render.render(write_still=True)
-        print("ASSET still", bpy.context.scene.render.filepath)
+    try:
+        for name, fn in STILLS.items():
+            if args.only and args.only != name:
+                continue
+            fn(page, args.samples, size)
+            bpy.context.scene.render.filepath = os.path.join(out, name + ".png")
+            bpy.ops.render.render(write_still=True)
+            print("ASSET still", bpy.context.scene.render.filepath)
+    finally:
+        if _WRAPS:
+            shutil.rmtree(_WRAPS.pop(), ignore_errors=True)
 
 
 if __name__ == "__main__":

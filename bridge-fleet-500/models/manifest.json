@@ -4,9 +4,9 @@
   "assets": {
     "m35": {
       "file": "m35.glb",
-      "bytes": 563284,
-      "sha256": "93a4ec0e7a947ad2da5bef5778e68e1b47e36107a81f5b3fc1eb8c0d546d15fe",
-      "triangles": 47326,
+      "bytes": 581928,
+      "sha256": "8a2450e5f9d71c81ee4e8d30f376ded9949fcf90a98bbf8ab7d037e96e5fe13f",
+      "triangles": 45158,
       "extents": {
         "min": [
           -5.4,
@@ -26,7 +26,7 @@
             0,
             0
           ],
-          "triangles": 47326,
+          "triangles": 45158,
           "beacon": [
             -2.4,
             5.55,
@@ -34,11 +34,18 @@
           ]
         }
       },
+      "wrap": {
+        "file": "m35_wrap.webp",
+        "width": 2048,
+        "height": 1408,
+        "bytes": 130434,
+        "sha256": "328196372f0eb3bade3949ac284913bfdcd66158920f448226ed08985f7e0f4e"
+      },
       "ao": {
         "file": "m35_ao.webp",
         "size": 1024,
-        "bytes": 105218,
-        "sha256": "19bdfb3b7890e86410b5429c7b5e11d5156e6619ef6220f0ce0b4a042a77a240"
+        "bytes": 103474,
+        "sha256": "556036b6ae29249d584c1404c21a52361e0f9396ed97594d28d828245bbd5167"
       },
       "contact": {
         "x0": -7.4,
@@ -48,15 +55,15 @@
         "width": 212,
         "height": 512,
         "file": "m35_contact.webp",
-        "bytes": 4852,
-        "sha256": "fa53f8d109ab704a4cd83dc8f77ad8b6dc20d64c65ef565cfd564ea591320fe6"
+        "bytes": 4866,
+        "sha256": "d033217ef9c47c20e9a75ec967bd72bd0e8b74efe3967847083e27cbc8b57191"
       }
     },
     "m35_lo": {
       "file": "m35_lo.glb",
-      "bytes": 265972,
-      "sha256": "d8bff49d5076427a145780b5ba98c3fa5e4edb696757cc7b36dfdccaf01a7f08",
-      "triangles": 17906,
+      "bytes": 264872,
+      "sha256": "5a3d4ede247925e81615139cf49dad011e1fcf882763b8e0692464d4b072a85e",
+      "triangles": 16850,
       "extents": {
         "min": [
           -5.4,
@@ -76,7 +83,7 @@
             0,
             0
           ],
-          "triangles": 17906,
+          "triangles": 16850,
           "beacon": [
             -2.4,
             5.55,
@@ -84,11 +91,18 @@
           ]
         }
       },
+      "wrap": {
+        "file": "m35_lo_wrap.webp",
+        "width": 1024,
+        "height": 704,
+        "bytes": 51646,
+        "sha256": "cbf23698bfb32f136148b9d73bb0595b5bb538e4063f63e36ec9d6a17695817f"
+      },
       "ao": {
         "file": "m35_lo_ao.webp",
         "size": 512,
-        "bytes": 37050,
-        "sha256": "49bbad095466871d4143ef8e4c54e29180ce5208297e365c02f852f7e7d4e9bd"
+        "bytes": 38008,
+        "sha256": "dd05b5b38fa2d0ad04559448b54933bccd74082327704fcc3753524d8a942399"
       }
     },
     "pad_tile": {
@@ -161,19 +175,19 @@
     },
     "smt130": {
       "file": "smt130.glb",
-      "bytes": 396812,
-      "sha256": "259ea81ee1d604fbaf022f87126963cd26d1de86b29c96310f137613a64eb71f",
-      "triangles": 33880,
+      "bytes": 188892,
+      "sha256": "b0d16d8403aa60ea4002569c47d70911ca823e197f1c59d5c675b3ae84010e8f",
+      "triangles": 14268,
       "extents": {
         "min": [
-          -2.67,
+          -2.68,
           0,
           -13.62
         ],
         "max": [
           2.67,
-          4.285,
-          13.622
+          7.25,
+          13.45
         ]
       },
       "nodes": {
@@ -183,47 +197,54 @@
             0,
             0
           ],
-          "triangles": 33880,
+          "triangles": 14268,
           "beacon": [
             -1.145,
             5,
-            -3
+            2.6
           ]
         }
+      },
+      "wrap": {
+        "file": "smt130_wrap.webp",
+        "width": 2048,
+        "height": 2048,
+        "bytes": 205218,
+        "sha256": "b22f746f5e2ad0e52d53c825d475c27ad0822c84a9cb25e51f081f2840b313d1"
       },
       "ao": {
         "file": "smt130_ao.webp",
         "size": 1024,
-        "bytes": 85336,
-        "sha256": "0bb7f6a47bcc8e1d37e70d71f43beb39472ce7482ba2df7585776d0e2b281f9c"
+        "bytes": 54322,
+        "sha256": "d7c027d15ec70367279355815fd8421af416fcbbb1860a705a6042a44b313dfc"
       },
       "contact": {
-        "x0": -4.67,
+        "x0": -4.68,
         "x1": 4.67,
         "z0": -15.62,
-        "z1": 15.622,
-        "width": 152,
+        "z1": 15.45,
+        "width": 156,
         "height": 512,
         "file": "smt130_contact.webp",
-        "bytes": 2704,
-        "sha256": "957539394fed4f4e039dd4b8f44c57d8376b9827b2862970499c59c21680acf3"
+        "bytes": 2736,
+        "sha256": "934eb1a51f441dcd9233e9ca970c8707eb882bcee072fecced1a2c1620e614b2"
       }
     },
     "smt130_lo": {
       "file": "smt130_lo.glb",
-      "bytes": 207776,
-      "sha256": "df1820f1ca31b1e82ca9efea43f501eccde6e1010261281b0a9285d78119fc6c",
-      "triangles": 15684,
+      "bytes": 97488,
+      "sha256": "dccea2568fa47be0f846985650281a4e7a79680dafa833aaf564878d7f3a7d1b",
+      "triangles": 5296,
       "extents": {
         "min": [
-          -2.67,
+          -2.675,
           0,
           -13.62
         ],
         "max": [
           2.67,
-          4.285,
-          13.622
+          7.25,
+          13.45
         ]
       },
       "nodes": {
@@ -233,36 +254,43 @@
             0,
             0
           ],
-          "triangles": 15684,
+          "triangles": 5296,
           "beacon": [
             -1.145,
             5,
-            -3
+            2.6
           ]
         }
+      },
+      "wrap": {
+        "file": "smt130_lo_wrap.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 88946,
+        "sha256": "991160cf7539c9be9f7c84f8db097199ea52ece1d0c8cbc995988f2265b22fda"
       },
       "ao": {
         "file": "smt130_lo_ao.webp",
         "size": 512,
-        "bytes": 32858,
-        "sha256": "306212694e9e6abfc51051a0aa56bd1edc0365b5474ff79b545ba7ffb21751d9"
+        "bytes": 21432,
+        "sha256": "4fad053c27f82f08d2f9be4ed056aae44d5973c38182264a7a732e499afea780"
       }
     },
     "smt60": {
       "file": "smt60.glb",
-      "bytes": 203952,
-      "sha256": "499ed31b375f0959cdd3d46bc08f97643852ac5234bc672622c7aa7bbf87a050",
-      "triangles": 15504,
+      "bytes": 282968,
+      "sha256": "cf9d5acfb8aa1a641909cf585f8e7f3e25d3268b7cecca444552446e90716da5",
+      "triangles": 21890,
       "extents": {
         "min": [
-          -1.275,
+          -1.294,
           0,
-          -8.514
+          -8.537
         ],
         "max": [
-          1.275,
-          7.3,
-          8.5
+          1.294,
+          4.662,
+          8.52
         ]
       },
       "nodes": {
@@ -272,47 +300,54 @@
             0,
             0
           ],
-          "triangles": 15504,
+          "triangles": 21890,
           "beacon": [
             0,
-            5.05,
-            -4.6
+            4.95,
+            -3
           ]
         }
+      },
+      "wrap": {
+        "file": "smt60_wrap.webp",
+        "width": 2048,
+        "height": 1152,
+        "bytes": 86624,
+        "sha256": "fcb70744965cd3443dd8f57f8015ca7872b00e5b11b180c9ade31f600696194e"
       },
       "ao": {
         "file": "smt60_ao.webp",
         "size": 1024,
-        "bytes": 66842,
-        "sha256": "3a6186cb3e012244b519316daa5d54584a4f938d103701500c5f9d8a0d8bc9dc"
+        "bytes": 66458,
+        "sha256": "a9ef7fc83e88021e078b3630a2a1ed4c4f666500f15b9486225949a71458b98e"
       },
       "contact": {
-        "x0": -3.275,
-        "x1": 3.275,
-        "z0": -10.514,
-        "z1": 10.5,
+        "x0": -3.294,
+        "x1": 3.294,
+        "z0": -10.537,
+        "z1": 10.52,
         "width": 160,
         "height": 512,
         "file": "smt60_contact.webp",
-        "bytes": 2534,
-        "sha256": "c975cefb5dffaf3000a71ad77cdb3a3c2199bb4dcdce3e655f93639313927781"
+        "bytes": 2382,
+        "sha256": "4d4f0eb8102a38a0d6ace6ca4e94bc35783742ee4a66cdaaf79b65a8904604ed"
       }
     },
     "smt60_lo": {
       "file": "smt60_lo.glb",
-      "bytes": 107472,
-      "sha256": "51ece890eeffd414caa2970081658576ecdce0abe6344d92c98048272bbadb14",
-      "triangles": 6356,
+      "bytes": 108996,
+      "sha256": "a77dae89f03bd2c0095c24ccf33feab6cab7fa5de7b0a137ff1ce3e06df3d97b",
+      "triangles": 6364,
       "extents": {
         "min": [
-          -1.275,
+          -1.291,
           0,
-          -8.514
+          -8.5
         ],
         "max": [
-          1.275,
-          7.3,
-          8.5
+          1.291,
+          4.662,
+          8.52
         ]
       },
       "nodes": {
@@ -322,19 +357,26 @@
             0,
             0
           ],
-          "triangles": 6356,
+          "triangles": 6364,
           "beacon": [
             0,
-            5.05,
-            -4.6
+            4.95,
+            -3
           ]
         }
+      },
+      "wrap": {
+        "file": "smt60_lo_wrap.webp",
+        "width": 1024,
+        "height": 576,
+        "bytes": 36380,
+        "sha256": "8a554fce48a8319a218674a00ea69b8bc247e646f26c6e67d2a4e40229d950d1"
       },
       "ao": {
         "file": "smt60_lo_ao.webp",
         "size": 512,
-        "bytes": 24720,
-        "sha256": "a476685b898eb17acd0b8a8e683f3169f37d0092ec500e6167e526dc51675ab6"
+        "bytes": 22740,
+        "sha256": "5e67149e33ba63f7dec57f5933a00faaa4258a94b619ad0612b40925f074fe72"
       }
     },
     "switchyard": {

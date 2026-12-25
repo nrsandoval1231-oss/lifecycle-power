@@ -31,10 +31,13 @@ import random
 import sys
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+
+import wrap_layout
 
 _STATE = {"lo": False}
 
@@ -66,6 +69,8 @@ MATERIALS = {
     "gold": ("#fdb918", 0.35, 0.4),
     "rack": ("#272c34", 0.4, 0.5),
     "marking": ("#e6e8ea", 0.0, 0.7),
+    "red": ("#d8232f", 0.1, 0.4),
+    "wrap": ("#eef1f4", 0.0, 0.4),  # coloured by the package's wrap image through UV1
 }
 
 
@@ -779,6 +784,26 @@ def unwrap(objs, size):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def wrap_uv(asset, objs):
+    """Second UV set: wrap faces into the wrap image (see wrap_layout)."""
+    for name, o in objs.items():
+        me = o.data
+        layer = me.uv_layers.new(name="wrap", do_init=False)
+        slots = [m.name for m in me.materials]
+        piv = V(asset.nodes[name].pivot)
+        for poly in me.polygons:
+            if slots[poly.material_index] != "wrap":
+                for i in poly.loop_indices:
+                    layer.data[i].uv = (0.0, 0.0)
+                continue
+            view, pin = wrap_layout.view_for(asset.name, _G(poly.center + piv), _G(poly.normal))
+            for i in poly.loop_indices:
+                p = _G(me.vertices[me.loops[i].vertex_index].co + piv)
+                u, v = wrap_layout.uv(asset.name, view, pin, p)
+                layer.data[i].uv = (u, 1 - v)  # the exporter flips back to glTF's v down
+        me.uv_layers.active_index = 0
+
+
 def _plane(x0, x1, z0, z1, y, name):
     me = bpy.data.meshes.new(name)
     co = [V((x0, y, z1)), V((x1, y, z1)), V((x1, y, z0)), V((x0, y, z0))]
@@ -998,6 +1023,10 @@ def main(assets):
                 if key in meta["nodes"]:
                     meta["nodes"][key].update(info)
             unwrap(objs, size)
+            if name in wrap_layout.LAYOUT:
+                wrap_uv(a, objs)
+                w, h = wrap_layout.LAYOUT[name]["size"]
+                meta["wrap"] = {"file": out + "_wrap.webp", "width": w // (2 if lo else 1), "height": h // (2 if lo else 1)}
             if not args.no_bake:
                 bake_ao(a, objs, size, os.path.join(args.raw, out + "_ao.webp"), 128 if lo else args.samples, spec.get("isolate", False))
                 meta["ao"] = {"file": out + "_ao.webp", "size": size}

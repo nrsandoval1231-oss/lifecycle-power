@@ -17,6 +17,17 @@ Shared by `assets/*.py` (producer) and `index.html` / `src/` (consumer).
 | `switchyard` | `switchyard` | 34 x 22 | 14k / 5k |
 | `pad_tile` | `pad_tile` | 20 x 20, top face at y = 0, body below | 200 / 60 |
 
-Materials: `navy` (#001232), `blue` (#1a6fcf), `blue_deep` (#123f93), `white`, `white_dark`, `graphite`, `steel_brushed`, `aluminium`, `rubber`, `concrete`, `aggregate`, `glass`, `louver`, `insulator`, `copper`, `gold` (#fdb918, handrails and small accents only), `rack`, `marking`.
+Materials: `navy` (#001232), `blue` (#1a6fcf), `blue_deep` (#123f93), `white`, `white_dark`, `graphite`, `steel_brushed`, `aluminium`, `rubber`, `concrete`, `aggregate`, `glass`, `louver`, `insulator`, `copper`, `gold` (#fdb918, handrails and small accents only), `rack`, `marking`, `red` (#d8232f, the SMT130 end cabinet and beacon or tail lamps), `wrap` (coloured by the wrap image, see Wraps).
 
-Transfer budget: all full tier files under 3 MB, all lo tier files (with contact shadows) under 1.3 MB.
+Transfer budget: all full tier files under 3.6 MB, all lo tier files (with contact shadows) under 1.7 MB, wraps included.
+
+## Wraps
+
+The three packages carry the Life Cycle Power trailer wrap as a colour texture.
+
+- Material `wrap` marks every wrapped face. Its colour comes from the package's wrap image, not from a palette value.
+- UV0 stays the AO atlas for every material. UV1 (`TEXCOORD_1`) maps `wrap` faces into the wrap image, glTF convention (v down, no flip). Primitives with other materials need no UV1.
+- The manifest entry gains `wrap: {file, bytes, sha256, width, height}`, sRGB WebP: `<name>_wrap.webp` on the full entry and `<name>_lo_wrap.webp` on the `_lo` entry.
+- Text reads correctly from outside on both sides; it is never mirrored.
+- Side walls always carry their own artwork. End walls without artwork (all but the SMT60's) take the plain colour at the edge of the side view, and so do roofs without artwork.
+- Limits: full wrap 350 KB each, lo wrap 110 KB each, inside the transfer budget above. Triangle limits are unchanged.
