@@ -1,0 +1,50 @@
+{
+  "file": "smt60.glb",
+  "bytes": 203952,
+  "sha256": "499ed31b375f0959cdd3d46bc08f97643852ac5234bc672622c7aa7bbf87a050",
+  "triangles": 15504,
+  "extents": {
+    "min": [
+      -1.275,
+      0,
+      -8.514
+    ],
+    "max": [
+      1.275,
+      7.3,
+      8.5
+    ]
+  },
+  "nodes": {
+    "smt60": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 15504,
+      "beacon": [
+        0,
+        5.05,
+        -4.6
+      ]
+    }
+  },
+  "ao": {
+    "file": "smt60_ao.webp",
+    "size": 1024,
+    "bytes": 66842,
+    "sha256": "3a6186cb3e012244b519316daa5d54584a4f938d103701500c5f9d8a0d8bc9dc"
+  },
+  "contact": {
+    "x0": -3.275,
+    "x1": 3.275,
+    "z0": -10.514,
+    "z1": 10.5,
+    "width": 160,
+    "height": 512,
+    "file": "smt60_contact.webp",
+    "bytes": 2534,
+    "sha256": "c975cefb5dffaf3000a71ad77cdb3a3c2199bb4dcdce3e655f93639313927781"
+  }
+}

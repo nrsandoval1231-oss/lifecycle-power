@@ -1,0 +1,50 @@
+{
+  "file": "m35.glb",
+  "bytes": 563284,
+  "sha256": "93a4ec0e7a947ad2da5bef5778e68e1b47e36107a81f5b3fc1eb8c0d546d15fe",
+  "triangles": 47326,
+  "extents": {
+    "min": [
+      -5.4,
+      0,
+      -16.726
+    ],
+    "max": [
+      6.07,
+      10.912,
+      16.6
+    ]
+  },
+  "nodes": {
+    "m35": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 47326,
+      "beacon": [
+        -2.4,
+        5.55,
+        -8.4
+      ]
+    }
+  },
+  "ao": {
+    "file": "m35_ao.webp",
+    "size": 1024,
+    "bytes": 105218,
+    "sha256": "19bdfb3b7890e86410b5429c7b5e11d5156e6619ef6220f0ce0b4a042a77a240"
+  },
+  "contact": {
+    "x0": -7.4,
+    "x1": 8.07,
+    "z0": -18.726,
+    "z1": 18.6,
+    "width": 212,
+    "height": 512,
+    "file": "m35_contact.webp",
+    "bytes": 4852,
+    "sha256": "fa53f8d109ab704a4cd83dc8f77ad8b6dc20d64c65ef565cfd564ea591320fe6"
+  }
+}

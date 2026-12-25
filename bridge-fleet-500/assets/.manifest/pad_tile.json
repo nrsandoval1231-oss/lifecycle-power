@@ -1,0 +1,34 @@
+{
+  "file": "pad_tile.glb",
+  "bytes": 5776,
+  "sha256": "1e721544ade3c3a03b94125bf6ec4384a2874f7056a98905c1fc13c797e19912",
+  "triangles": 178,
+  "extents": {
+    "min": [
+      -3.048,
+      -0.15,
+      -3.048
+    ],
+    "max": [
+      3.048,
+      0,
+      3.048
+    ]
+  },
+  "nodes": {
+    "pad_tile": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 178
+    }
+  },
+  "ao": {
+    "file": "pad_tile_ao.webp",
+    "size": 256,
+    "bytes": 1088,
+    "sha256": "c0e2ee451938d3fcd95fd9e78236c4e1bd841bb214654c28233c842d03ff216b"
+  }
+}
