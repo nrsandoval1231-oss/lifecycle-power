@@ -8,11 +8,8 @@
 <meta name="description" content="Bridge Fleet 500: 500 MW of mobile turbine power from Life Cycle Power that moves with your projects.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap">
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
 <style>
-:root{--navy:#001232;--blue:#0c488e;--gold:#fdb918;--tint:#e3edf9;--ink:#33415a;--mid:#6b7890;--line:#b4bccb;--surface:#eceef2;--panel:360px;
+:root{--navy:#001232;--blue:#0c488e;--gold:#fdb918;--tint:#e3edf9;--ink:#33415a;--mid:#6b7890;--line:#b4bccb;--surface:#eceef2;--panel:360px;--foot:112px;
   --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#fff}
@@ -55,7 +52,7 @@ dd{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:va
 #fleet dd small{font-size:12px;font-weight:400;color:var(--ink)}
 #fleet div:first-child dd{color:var(--blue)}
 
-#panel{position:absolute;z-index:2;left:var(--sal);top:calc(164px + var(--sat));bottom:calc(112px + var(--sab));width:var(--panel);overflow-y:auto;background:#fff;padding:8px 24px 16px;overscroll-behavior:contain}
+#panel{position:absolute;z-index:2;left:var(--sal);top:calc(164px + var(--sat));bottom:calc(var(--foot) + var(--sab));width:var(--panel);overflow-y:auto;background:#fff;padding:8px 24px 16px;overscroll-behavior:contain}
 h2{font-size:13px;margin:8px 0;color:var(--navy)}
 .presets{display:grid;gap:6px}
 .presets button{text-align:left;font-weight:400}
@@ -79,7 +76,7 @@ h2{font-size:13px;margin:8px 0;color:var(--navy)}
 #mix{list-style:none;margin-top:4px;font-size:12px}
 #mix li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--surface)}
 #mix b{color:var(--navy)}
-#foot{position:absolute;z-index:3;left:var(--sal);bottom:0;width:var(--panel);height:calc(112px + var(--sab));background:#fff;border-top:1px solid var(--surface);padding:10px 24px var(--sab);font-size:11.5px;line-height:1.35}
+#foot{position:absolute;z-index:3;left:var(--sal);bottom:0;width:var(--panel);height:calc(var(--foot) + var(--sab));background:#fff;border-top:1px solid var(--surface);padding:10px 24px var(--sab);font-size:11.5px;line-height:1.35}
 #foot strong{display:block;font-size:13px;color:var(--blue)}
 
 #dock{position:absolute;z-index:2;left:calc(var(--panel) + var(--sal));right:var(--sar);bottom:calc(16px + var(--sab));display:flex;justify-content:center;gap:10px;pointer-events:none}
@@ -94,7 +91,7 @@ h2{font-size:13px;margin:8px 0;color:var(--navy)}
 #tourbox .btns{display:flex;gap:8px;margin-left:auto}
 
 @media (min-width:768px) and (max-width:1100px){
-  :root{--panel:320px}
+  :root{--panel:320px;--foot:124px}
   #fleet dl div{padding:0 9px}
   #fleet dd{font-size:18px}
   #panel,#foot{padding-left:20px;padding-right:20px}
@@ -178,7 +175,7 @@ h2{font-size:13px;margin:8px 0;color:var(--navy)}
       <h2 style="margin-top:16px">Fleet mix</h2>
       <ul id="mix"></ul>
     </aside>
-    <footer id="foot"><strong>From pipeline to powerline.</strong>Illustrative fleet mix. Unit ratings from Life Cycle Power's published fleet page. Time to power assumes crews start four units a day. Gas at 1,000 Btu per cubic foot. Availability and final selection by LCP. Not for construction.</footer>
+    <footer id="foot"><strong>From pipeline to powerline.</strong>Illustrative fleet mix. Unit ratings from Life Cycle Power's published fleet page. Time to power assumes crews start four units a day. Gas at 1,000 Btu per cubic foot. Availability and final selection by LCP. Not for construction. SMT60 and M35 equipment layouts are estimates.</footer>
   </div>
   <div id="over">
     <p id="hint" role="status">Pick a plan to begin</p>
@@ -468,7 +465,6 @@ function showStop(i) {
   setText($('tourc'), CAPTIONS[i]);
   setText($('tournext'), i === CAPTIONS.length - 1 ? 'Finish' : 'Next');
   changed(true);
-  if (scene3d && i === 1) scene3d.focusUnits([8, 16, 26]);
 }
 function nextStop() { if (!tour) return; if (tour.stop >= CAPTIONS.length - 1) endTour(); else showStop(tour.stop + 1); }
 function endTour() {
@@ -581,9 +577,14 @@ async function init3d() {
   placeMsg(); addEventListener('resize', placeMsg);
   const slow = setTimeout(fail, 15000);
   try {
-    const [THREE, {OrbitControls}] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')]);
+    const {createScene} = await import('./src/scene.js');
+    scene3d = await createScene({
+      $, S, UNITS, UNIT_TYPE, TYPES, COUNTS, MAX_PROJECTS, SITES, YARD_RECT, COLORS, COMPACT, rm,
+      clamp, setText, fmt, yardHome, unitTarget, padLayout, startOrder, unitOnline, computeNumbers, visibleRect, tripUnit,
+      getTour: () => tour
+    });
+    window.fleet3d = scene3d.debug;
     $('view').hidden = false;
-    scene3d = buildScene(THREE, OrbitControls);
     msg.hidden = true;
     scene3d.sync(true);
   } catch (e) {
@@ -592,311 +593,6 @@ async function init3d() {
     fail();
   }
   clearTimeout(slow);
-}
-
-function buildScene(THREE, OrbitControls) {
-  const canvas = $('view'), stage = $('stage');
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: false, powerPreference: 'high-performance'});
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xeef0f2);
-  scene.fog = new THREE.Fog(0xeef0f2, 3500, 9000);
-  const camera = new THREE.PerspectiveCamera(30, 1, 10, 20000);
-  camera.position.set(900, 1100, 1300);
-  let dirty = true, shadowDirty = true;
-
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8babc, 2.05));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.1);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.5;
-  Object.assign(sun.shadow.camera, {left: -1100, right: 1100, top: 1100, bottom: -1100, near: 100, far: 4000});
-  sun.shadow.camera.updateProjectionMatrix();
-  sun.position.set(500, 1400, 700);
-  scene.add(sun, sun.target);
-
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.ShadowMaterial({opacity: .2}));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-  const grid = new THREE.GridHelper(8000, 160, 0xd3d6da, 0xd3d6da);
-  grid.position.y = -.2;
-  scene.add(ground, grid);
-
-  /* ---- geometry helpers: merge coloured primitives into one buffer ---- */
-  function merged(parts) {
-    const pos = [], nor = [], col = [], c = new THREE.Color();
-    for (const [geo, color, x, y, z] of parts) {
-      const g = geo.index ? geo.toNonIndexed() : geo;
-      g.translate(x, y, z);
-      c.set(color);
-      const p = g.attributes.position.array, n = g.attributes.normal.array;
-      for (let i = 0; i < p.length; i += 3) { pos.push(p[i], p[i + 1], p[i + 2]); nor.push(n[i], n[i + 1], n[i + 2]); col.push(c.r, c.g, c.b); }
-    }
-    const out = new THREE.BufferGeometry();
-    out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    return out;
-  }
-  const box = (w, h, d, color, x, y, z) => [new THREE.BoxGeometry(w, h, d), color, x, y, z];
-  const cyl = (r, h, color, x, y, z, flat) => { const g = new THREE.CylinderGeometry(r, r, h, 16); if (flat) g.rotateX(Math.PI / 2); return [g, color, x, y, z]; };
-  const vcMat = new THREE.MeshLambertMaterial({vertexColors: true});
-  const BLUE = '#1a6fcf', DEEP = '#123f93', WHITE = '#f4f6f8', STEEL = '#aab3bd', DARK = '#2a2f36', FRAME = '#59626e';
-
-  /* a trailer bed with axles; length runs along z, the tractor end is +z */
-  function bed(w, len, x) {
-    const out = [box(w, 1.4, len, FRAME, x, 4.3, 0), box(w * .5, 1.2, 9, FRAME, x, 5.4, len / 2 - 4)];
-    for (const dz of [-len / 2 + 5, -len / 2 + 10, -len / 2 + 15]) out.push(box(w + .4, 3.4, 3.4, DARK, x, 1.7, dz));
-    out.push(box(1, 3.6, 1, FRAME, x - w / 2 + 1, 1.8, len / 2 - 14), box(1, 3.6, 1, FRAME, x + w / 2 - 1, 1.8, len / 2 - 14));
-    return out;
-  }
-  /* turbine trailer: generator at the rear, turbine enclosure, inlet filter house on top, exhaust stack */
-  function turbine(w, len, x) {
-    const e = len * .5, zE = len * .04, top = 5 + 10.5;
-    return [...bed(w, len, x),
-      box(w, 10.5, e, BLUE, x, 10.25, zE), box(w + .15, 2.2, e + .15, DEEP, x, 6.3, zE), box(w + .2, 1, e * .7, WHITE, x, 12.6, zE),
-      box(w * .92, 8.5, len * .2, WHITE, x, 9.25, zE - e / 2 - len * .11), box(w * .7, 2.5, len * .12, STEEL, x, 14.6, zE - e / 2 - len * .11),
-      box(w * 1.04, 7, e * .46, STEEL, x, top + 3.5, zE + e * .2), box(w * 1.06, 4.6, e * .44, WHITE, x, top + 3.6, zE + e * .2),
-      box(w * .62, 15, w * .62, STEEL, x, top + 7.5, zE - e * .32), box(w * .7, 1.2, w * .7, DARK, x, top + 15.4, zE - e * .32),
-      box(w * .8, 6.5, len * .1, DEEP, x, 8.25, zE + e / 2 + len * .07)];
-  }
-  const control = (w, len, x, z) => [...bed(w, len, x).map(p => (p[4] += z, p)), box(w, 10, len * .82, WHITE, x, 10, z - len * .04), box(w + .15, 2, len * .82 + .15, DEEP, x, 6.2, z - len * .04), box(w * .5, 2, 6, STEEL, x, 16, z)];
-  function aux(w, len, x, z) {
-    const out = bed(w, len, x).map(p => (p[4] += z, p));
-    out.push(box(w * .9, 7, len * .3, STEEL, x, 8.5, z - len * .28), box(w * .9, 1, len * .3, DARK, x, 12.5, z - len * .28));
-    out.push(cyl(w * .36, len * .3, WHITE, x, 5 + w * .36, z + len * .08, true), box(w * .8, 6, len * .14, DEEP, x, 8, z + len * .36));
-    return out;
-  }
-  const GEO = [
-    merged([...turbine(12, 110, -13), ...control(10, 60, 2, 18), ...aux(9, 78, 14.5, 8)]),
-    merged([...turbine(10, 90, -4.5), ...aux(8, 56, 6, 12)]),
-    merged(turbine(8.5, 56, 0))
-  ];
-  const BEACON_Y = [27, 27, 27], BEACON_X = [-13, -4.5, 0];
-  const beaconGeo = new THREE.BoxGeometry(4.5, 2.2, 9);
-  const C_IDLE = new THREE.Color(0x9aa2ad), C_ON = new THREE.Color(0x1fbf5f), C_OFF = new THREE.Color(0xe20031);
-
-  const units = [], pickable = [];
-  for (let u = 0; u < UNITS; u++) {
-    const t = UNIT_TYPE[u], h = yardHome(u);
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(GEO[t], vcMat);
-    body.castShadow = true; body.userData.u = u;
-    const beacon = new THREE.Mesh(beaconGeo, new THREE.MeshBasicMaterial({color: C_IDLE}));
-    beacon.position.set(BEACON_X[t], BEACON_Y[t], TYPES[t].len * .14);
-    beacon.userData.u = u;
-    g.add(body, beacon);
-    g.position.set(h.x, 0, h.z);
-    scene.add(g); pickable.push(body, beacon);
-    units.push({g, beacon, tx: h.x, tz: h.z, moving: false});
-  }
-
-  /* ---- yard outline, project pads, switchyards, cables ---- */
-  function rectLine(color) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(15), 3));
-    const l = new THREE.Line(geo, new THREE.LineBasicMaterial({color}));
-    l.frustumCulled = false;
-    return l;
-  }
-  function setRect(l, r, y) {
-    const a = l.geometry.attributes.position.array;
-    [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1], [r.x0, r.z0]].forEach(([x, z], i) => { a[i * 3] = x; a[i * 3 + 1] = y; a[i * 3 + 2] = z; });
-    l.geometry.attributes.position.needsUpdate = true;
-  }
-  const yardLine = rectLine(0x9aa2ad);
-  setRect(yardLine, YARD_RECT, .3);
-  scene.add(yardLine);
-  const swGeo = merged([
-    box(34, .8, 22, '#c9ced6', 0, .4, 0), box(10, 9, 9, STEEL, -9, 5.3, 0), box(11, 1, 10, DARK, -9, 10.2, 0),
-    box(1, 16, 1, FRAME, 2, 8.8, -7), box(1, 16, 1, FRAME, 2, 8.8, 7), box(1, 1, 15, FRAME, 2, 16.8, 0),
-    box(1, 16, 1, FRAME, 12, 8.8, -7), box(1, 16, 1, FRAME, 12, 8.8, 7), box(1, 1, 15, FRAME, 12, 16.8, 0),
-    cyl(.7, 4, WHITE, -11, 12.6, -2), cyl(.7, 4, WHITE, -9, 12.6, 0), cyl(.7, 4, WHITE, -7, 12.6, 2)
-  ]);
-  const pads = SITES.map((_, i) => {
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .55, depthWrite: false}));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = .05; floor.renderOrder = -1;
-    const line = rectLine(COLORS[i]);
-    const sw = new THREE.Mesh(swGeo, vcMat); sw.castShadow = true;
-    const cableGeo = new THREE.BufferGeometry();
-    const cables = new THREE.LineSegments(cableGeo, new THREE.LineBasicMaterial({vertexColors: true}));
-    cables.frustumCulled = false;
-    const group = new THREE.Group();
-    group.add(floor, line, sw, cables); group.visible = false;
-    scene.add(group);
-    return {group, floor, line, sw, cables};
-  });
-
-  /* ---- labels ---- */
-  const labels = $('labels'), tagPool = [];
-  function tag(i) {
-    while (tagPool.length <= i) { const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = '<i></i><span></span><b></b>'; labels.append(el); tagPool.push({el, w: new THREE.Vector3()}); }
-    return tagPool[i];
-  }
-  let tagCount = 0, layouts = new Map();
-  function writeTags() {
-    let i = 0;
-    const put = (color, name, text, x, y, z, off) => {
-      const t = tag(i++);
-      t.el.className = off ? 'tag off' : 'tag';
-      t.el.children[0].style.background = color; t.el.children[0].hidden = !color;
-      setText(t.el.children[1], name); setText(t.el.children[2], text);
-      t.w.set(x, y, z); t.el.hidden = false; t.wd = t.el.offsetWidth;
-    };
-    const n = computeNumbers(S);
-    if (n.fleet.free > 0.05) put('#9aa2ad', 'Home yard', fmt.mw(n.fleet.free), YARD_RECT.x0, 0, YARD_RECT.z0);
-    S.projects.forEach((p, k) => { const r = layouts.get(p.id).rect; put(COLORS[p.site], p.name.trim() || 'Project', fmt.mw(n.projects[k].assigned), r.x0, 0, r.z0); });
-    for (const u of S.tripped) put('', '', 'OFF', units[u].g.position.x + BEACON_X[UNIT_TYPE[u]], 34, units[u].g.position.z, true);
-    for (let k = i; k < tagCount; k++) tagPool[k].el.hidden = true;
-    tagCount = i;
-  }
-  const proj = new THREE.Vector3();
-  function placeTags() {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    for (let k = 0; k < tagCount; k++) {
-      const t = tagPool[k];
-      proj.copy(t.w).project(camera);
-      const x = (proj.x * .5 + .5) * W, y = (-proj.y * .5 + .5) * H;
-      const off = t.el.classList.contains('off');
-      t.el.style.transform = off ? `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)` : `translate(${Math.round(x)}px,${Math.round(y)}px) translate(${x < t.wd + 4 ? '0' : '-100%'},-110%)`;
-      t.el.style.visibility = proj.z < 1 ? 'visible' : 'hidden';
-    }
-  }
-
-  /* ---- camera: frame what is in use, inside the part of the stage the UI leaves free ---- */
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true; controls.dampingFactor = .12;
-  controls.maxPolarAngle = 1.42; controls.minDistance = 120; controls.maxDistance = 7000;
-  controls.target.set(0, 0, 0);
-  let auto = true;
-  const goal = {t: new THREE.Vector3(), d: 2600};
-  const fd = new THREE.Vector3(), fr = new THREE.Vector3(), fu = new THREE.Vector3(), fc = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  controls.addEventListener('start', () => { auto = false; });
-  controls.addEventListener('change', () => { dirty = true; });
-  function frameBox(b) {
-    const v = visibleRect(), H = stage.clientHeight || 1;
-    const tan = Math.tan(camera.fov * Math.PI / 360), tanV = tan * v.h / H, tanH = tan * v.w / H;
-    goal.t.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2);
-    /* fit the box as the camera sees it from its current angle */
-    fd.copy(camera.position).sub(controls.target).normalize();
-    fr.crossVectors(UP, fd).normalize(); fu.crossVectors(fd, fr);
-    let hx = 0, hy = 0, dep = 0;
-    for (const x of [b.x0 - 20, b.x1 + 20]) for (const z of [b.z0 - 20, b.z1 + 20]) for (const y of [0, 45]) {
-      fc.set(x, y, z).sub(goal.t);
-      hx = Math.max(hx, Math.abs(fc.dot(fr))); hy = Math.max(hy, Math.abs(fc.dot(fu))); dep = Math.max(dep, fc.dot(fd));
-    }
-    goal.d = clamp(Math.max(hx / tanH, hy / tanV) * 1.04 + dep, 200, 6500);
-    auto = true; dirty = true;
-  }
-  function inUseBox() {
-    const b = {x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity};
-    const add = r => { b.x0 = Math.min(b.x0, r.x0); b.x1 = Math.max(b.x1, r.x1); b.z0 = Math.min(b.z0, r.z0); b.z1 = Math.max(b.z1, r.z1); };
-    if (startOrder(S).length < UNITS) add(YARD_RECT);
-    for (const p of S.projects) { const l = layouts.get(p.id); add(l.rect); add({x0: l.yard.x - 20, x1: l.yard.x + 20, z0: l.yard.z - 14, z1: l.yard.z + 14}); }
-    return b;
-  }
-  function resize() {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    if (!W || !H) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, COMPACT.matches ? 1.75 : 2));
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H;
-    const v = visibleRect();
-    camera.setViewOffset(W, H, Math.round(W / 2 - (v.x + v.w / 2)), Math.round(H / 2 - (v.y + v.h / 2)), W, H);
-    camera.updateProjectionMatrix();
-    dirty = true;
-  }
-  new ResizeObserver(() => { resize(); frameBox(inUseBox()); }).observe(stage);
-
-  /* ---- sync: state to targets, pads, cables, beacons, tags ---- */
-  const cOn = new THREE.Color(0xfdb918), cIdle = new THREE.Color(0xa7aeb8);
-  function sync(layout) {
-    layouts = new Map(S.projects.map(p => [p.id, padLayout(p)]));
-    const order = startOrder(S);
-    for (let u = 0; u < UNITS; u++) {
-      const t = unitTarget(S, u, layouts), un = units[u];
-      if (un.tx !== t.x || un.tz !== t.z) { un.tx = t.x; un.tz = t.z; un.moving = true; }
-      un.beacon.material.color.copy(S.tripped.has(u) ? C_OFF : unitOnline(S, u, order) ? C_ON : C_IDLE);
-    }
-    pads.forEach((pad, site) => {
-      const p = S.projects.find(q => q.site === site);
-      pad.group.visible = !!p;
-      if (!p) return;
-      const l = layouts.get(p.id), r = l.rect;
-      pad.floor.scale.set(r.x1 - r.x0, r.z1 - r.z0, 1);
-      pad.floor.position.set((r.x0 + r.x1) / 2, .05, (r.z0 + r.z1) / 2);
-      setRect(pad.line, r, .4);
-      pad.sw.position.set(l.yard.x, 0, l.yard.z);
-      const pos = [], col = [];
-      for (const u of p.units) {
-        const s = l.slots.get(u), c = unitOnline(S, u, order) ? cOn : cIdle;
-        pos.push(s.x, .5, s.z, s.x, .5, l.edgeZ, s.x, .5, l.edgeZ, l.yard.x, .5, l.edgeZ, l.yard.x, .5, l.edgeZ, l.yard.x, .5, l.yard.z);
-        for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b);
-      }
-      pad.cables.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      pad.cables.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    });
-    yardLine.visible = order.length < UNITS;
-    writeTags();
-    if (layout) frameBox(inUseBox());
-    dirty = shadowDirty = true;
-  }
-  function focusUnits(list) {
-    const b = {x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity};
-    for (const u of list) { const h = yardHome(u); b.x0 = Math.min(b.x0, h.x - 30); b.x1 = Math.max(b.x1, h.x + 30); b.z0 = Math.min(b.z0, h.z - 60); b.z1 = Math.max(b.z1, h.z + 60); }
-    frameBox(b);
-  }
-
-  /* ---- picking: a tap that is not a drag ---- */
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  let down = null;
-  canvas.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY}; });
-  canvas.addEventListener('pointerup', e => {
-    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
-    down = null;
-    const r = canvas.getBoundingClientRect();
-    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(pickable, false)[0];
-    if (hit) tripUnit(hit.object.userData.u);
-  });
-
-  const dir = new THREE.Vector3();
-  function frame(dt) {
-    let moved = false;
-    for (const un of units) {
-      if (!un.moving) continue;
-      const p = un.g.position, k = rm.matches ? 1 : 1 - Math.exp(-dt * 3.2);
-      p.x += (un.tx - p.x) * k; p.z += (un.tz - p.z) * k;
-      if (Math.abs(un.tx - p.x) + Math.abs(un.tz - p.z) < .3) { p.x = un.tx; p.z = un.tz; un.moving = false; }
-      moved = true;
-    }
-    if (moved) { dirty = shadowDirty = true; if (S.tripped.size) writeTags(); }
-    if (auto) {
-      dir.copy(camera.position).sub(controls.target);
-      const d = dir.length(), k = rm.matches ? 1 : 1 - Math.exp(-dt * 3);
-      const nd = d + (goal.d - d) * k;
-      controls.target.lerp(goal.t, k);
-      camera.position.copy(controls.target).addScaledVector(dir.normalize(), nd);
-      if (Math.abs(goal.d - nd) > .5 || controls.target.distanceTo(goal.t) > .5) dirty = true;
-    }
-    controls.update();
-    if (!dirty) return;
-    dirty = false;
-    if (shadowDirty) { sun.target.position.copy(controls.target); sun.position.copy(controls.target).add(new THREE.Vector3(500, 1400, 700)); renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
-    renderer.render(scene, camera);
-    placeTags();
-  }
-  function home() {
-    camera.position.set(900, 1100, 1300); controls.target.set(0, 0, 0);
-    frameBox(inUseBox());
-  }
-  resize();
-  frameBox(inUseBox());
-  camera.position.copy(goal.t).add(new THREE.Vector3(.5, .62, .72).normalize().multiplyScalar(goal.d));
-  controls.target.copy(goal.t);
-  return {sync, frame, home, focusUnits, redraw: () => { dirty = true; }};
 }
 
 /* ================= 6. boot: keep the plan across a page refresh ================= */

@@ -1,0 +1,14 @@
+{
+  "name": "bridge-fleet-500-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "node build-vendor.mjs",
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.57.0",
+    "three": "0.188.0"
+  }
+}
