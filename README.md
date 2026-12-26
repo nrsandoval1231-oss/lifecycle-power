@@ -194,3 +194,9 @@ the frame rate drops below about 40 fps. Shadows are only re-rendered when
 something moves. Rendering pauses while the tab is hidden.
 
 *Illustrative layout. Not for construction.*
+
+## Builder handoff
+
+[STATE.md](STATE.md) · [MISSION.md](MISSION.md) · [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) · [MEMORY.md](MEMORY.md)
+
+[README.md](README.md) · [AGENTS.md](AGENTS.md)
