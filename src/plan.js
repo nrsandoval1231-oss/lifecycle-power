@@ -21,7 +21,7 @@ export const RULES = {
 };
 
 export const SITE_TYPES = [
-  { id: 'dc', label: 'Data center', short: 'Data hall' },
+  { id: 'dc', label: 'Data center', short: 'Data center' },
   { id: 'frac', label: 'Well pad (frac spread)', short: 'Frac spread' },
   { id: 'mid', label: 'Midstream compressor station', short: 'Compressor station' },
   { id: 'sub', label: 'Utility substation', short: 'Substation' },
@@ -255,7 +255,7 @@ function computeLayout(unit, count, cfg, installedMW) {
     sz: fp.sz,
   };
   load.connect = { x: lx0 - 6, z: Math.min(lcz, 0) };
-  // customer substation between the plant and the data hall
+  // customer substation between the plant and the data center
   const custSub = isDC ? { x: lx0 - 46, z: Math.min(lcz, 0) - 38, sx: 56, sz: 48 } : null;
 
   const sitePad = {

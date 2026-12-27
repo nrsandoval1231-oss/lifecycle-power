@@ -35,8 +35,9 @@ function tileTexture() {
 let padTex2 = null;
 
 export class SiteDecor {
-  constructor(world) {
+  constructor(world, film = false) {
     this.world = world;
+    this.film = film;
     this.group = new THREE.Group();
     world.site.add(this.group);
     this.dimGroup = new THREE.Group();
@@ -112,7 +113,7 @@ export class SiteDecor {
     gpad.userData.ownMat = true;
     this.group.add(gpad);
 
-    if (STUDIO) this._buildStuds(L, z1);
+    if (STUDIO && !this.film) this._buildStuds(L, z1);
 
     // painted laydown: slot outlines, lane edges, pad corner stakes
     const paint = new GeoBuilder();
@@ -166,7 +167,7 @@ export class SiteDecor {
     this.group.add(markers);
 
     // customer load
-    this.load = buildLoad(plan.cfg.site, { sx: L.load.sx, sz: L.load.sz }, plan.cfg.mw);
+    this.load = buildLoad(plan.cfg.site, { sx: L.load.sx, sz: L.load.sz }, plan.cfg.mw, this.film);
     this.load.group.position.set(L.load.cx, 0, L.load.cz);
     this.load.group.userData.load = true;
     this.group.add(this.load.group);

@@ -293,7 +293,7 @@ export class Networks {
   }
 
   // t: sequence time, seq: schedule, flow: user toggle, time: wall clock
-  update(seq, t, flow, time, viewportH) {
+  update(seq, t, flow, time, viewportH, includePowerParticles = true) {
     const T = seq.T;
     const pb = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
     // gas: supply always present; plant piping is built, then lit
@@ -318,7 +318,7 @@ export class Networks {
     for (let i = 0; i < this.parts.length; i++) {
       const p = this.parts[i];
       const isGas = i < this.nGas;
-      if (!isGas && !powOn) {
+      if (!isGas && (!powOn || !includePowerParticles)) {
         arr[i * 3 + 1] = -1000;
         continue;
       }

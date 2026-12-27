@@ -1,25 +1,12 @@
-// Renders the bridge-power explainer (?film=1) to an MP4, frame by frame.
-//
-//   npm run build
-//   npm run film -- --customer "Acme AI" --mw 100 --unit FT8 --n1
-//
-// Every frame is posed with window.film.renderAt(t) and captured with a
-// screenshot, so the result is smooth and exact however slow the machine is.
-// Options (all optional):
-//   --mw 100 --unit FT8 --n1 --derate     plant configuration (data center site)
-//   --customer "Name" --brand "Name"      end card text
-//   --fps 30 --width 1920 --height 1080   output format
-//   --workers 3                           parallel browsers
-//   --out video/bridge-power.mp4          output file (a -silent copy is also written)
-//   --swiftshader                         software WebGL (servers without a GPU)
-//   --keep                                keep the frame images afterwards
+// Capture the existing Three.js film at deterministic frame times and mux the
+// approved mix. A silent workprint can be rendered before the master arrives.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
-import { writeSoundtrack } from './soundtrack.mjs';
+import { filmCues } from '../src/film-timeline.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'package.json'));
@@ -39,16 +26,59 @@ function args(argv) {
   }
   return o;
 }
+
+function numberOption(value, fallback, name) {
+  const n = Number(value ?? fallback);
+  if (!Number.isFinite(n) || n <= 0 || value === true) throw new Error(`Invalid --${name}.`);
+  return n;
+}
+
 const A = args(process.argv.slice(2));
-const fps = +(A.fps || 30);
-const W = +(A.width || 1920);
-const H = +(A.height || 1080);
-const workers = Math.max(1, +(A.workers || 3));
-const out = path.resolve(root, A.out || 'video/bridge-power.mp4');
-const frameDir = path.join(path.dirname(out), '.frames-' + path.basename(out, '.mp4'));
+if (A.silent === true && A['master-audio']) throw new Error('Choose either --silent or --master-audio.');
+if (A.silent !== true && (typeof A['master-audio'] !== 'string' || typeof A['cue-sheet'] !== 'string')) {
+  throw new Error('Supply --master-audio <approved mix or Derek Take 2 MP4> and --cue-sheet <reviewed JSON>, or use --silent for a workprint.');
+}
+if (A['cue-sheet'] === true) throw new Error('Supply the path to the cue sheet JSON.');
+const fps = numberOption(A.fps, 30, 'fps');
+const W = numberOption(A.width, 1920, 'width');
+const H = numberOption(A.height, 1080, 'height');
+const workers = numberOption(A.workers, 3, 'workers');
+if (![W, H].every((n) => n % 2 === 0) || !Number.isInteger(workers)) throw new Error('Use even dimensions and a whole number of workers.');
+const out = path.resolve(root, A.out || (A.silent ? 'video/bridge-power-v2-workprint.mp4' : 'video/bridge-power-v2.mp4'));
+const mobile = A['mobile-out'] ? path.resolve(root, A['mobile-out']) : null;
+const master = A.silent ? null : path.resolve(root, A['master-audio']);
+const ffmpeg = process.env.FFMPEG || 'ffmpeg';
+const ffprobe = process.env.FFPROBE || 'ffprobe';
+if ((master && (master === out || master === mobile)) || out === mobile) throw new Error('Keep input and output paths distinct.');
+if (fs.existsSync(out) || mobile && fs.existsSync(mobile)) throw new Error('Output already exists. Choose a new path.');
+if (!fs.existsSync(path.join(root, 'dist/index.html'))) throw new Error('Run "npm run build" first.');
+
+function run(binary, argv, capture = false) {
+  const result = spawnSync(binary, argv, { encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`${binary} failed${result.stderr ? `: ${result.stderr.trim()}` : ''}`);
+  return result.stdout;
+}
+
+let cues = A['cue-sheet'] ? JSON.parse(fs.readFileSync(path.resolve(root, A['cue-sheet']), 'utf8')) : {};
+if (master) {
+  const audio = JSON.parse(run(ffprobe, ['-v', 'error', '-select_streams', 'a:0', '-show_entries',
+    'stream=codec_name,duration:format=duration', '-of', 'json', master], true));
+  if (!audio.streams?.length) throw new Error('The supplied master has no audio track.');
+  const duration = Number(audio.streams[0].duration || audio.format.duration);
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error('Cannot determine the master audio duration.');
+  for (const key of Object.keys(filmCues()).filter((k) => k !== 'duration')) {
+    if (!Object.hasOwn(cues, key)) throw new Error(`Reviewed cue sheet is missing ${key}.`);
+  }
+  if (cues.duration != null && Math.abs(cues.duration - duration) > 1 / fps) {
+    throw new Error('Cue-sheet duration differs from the master audio by more than one frame.');
+  }
+  cues = { ...cues, duration };
+}
+cues = filmCues(cues);
 
 const q = new URLSearchParams({ film: '1', type: 'dc', mw: String(A.mw || 100), unit: String(A.unit || 'FT8') });
-if (A.n1) q.set('n1', '1');
+q.set('n1', A.n1 === false || A.n1 === '0' ? '0' : '1');
 if (A.derate) q.set('derate', '1');
 if (A.customer) q.set('customer', String(A.customer));
 if (A.brand) q.set('brand', String(A.brand));
@@ -59,64 +89,60 @@ try {
 } catch {
   ({ chromium } = await import('playwright'));
 }
-const ffmpeg = process.env.FFMPEG || 'ffmpeg';
-if (spawnSync(ffmpeg, ['-version']).status !== 0) throw new Error('ffmpeg not found (set FFMPEG=/path/to/ffmpeg)');
-if (!fs.existsSync(path.join(root, 'dist/index.html'))) throw new Error('Run "npm run build" first.');
-
 const server = await preview({ root, preview: { port: 0, open: false }, logLevel: 'error' });
-const base = server.resolvedUrls.local[0];
-const url = base + '?' + q.toString();
+const url = server.resolvedUrls.local[0] + '?' + q.toString();
 const launchArgs = A.swiftshader ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
-
-async function openPage(browser) {
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  page.on('pageerror', (e) => console.error('page error:', e.message));
-  await page.goto(url);
-  await page.waitForFunction(() => window.film && window.film.ready, null, { timeout: 60000 });
-  await page.evaluate(() => document.fonts.ready);
-  return page;
-}
-
-fs.mkdirSync(frameDir, { recursive: true });
-const probe = await chromium.launch({ args: launchArgs });
-const meta = await (await openPage(probe)).evaluate(() => ({ duration: window.film.duration, marks: window.film.marks }));
-await probe.close();
-const N = Math.ceil(meta.duration * fps);
-console.log(`${url}\n${meta.duration.toFixed(1)} s, ${N} frames at ${W}x${H}, ${workers} workers`);
-
-const t0 = Date.now();
+const N = Math.ceil(cues.duration * fps);
+fs.mkdirSync(path.dirname(out), { recursive: true });
+const frameDir = fs.mkdtempSync(path.join(path.dirname(out), '.frames-v2-'));
+console.log(`${cues.duration.toFixed(3)} s, ${N} frames at ${W}×${H}, ${workers} workers`);
 let done = 0;
-const name = (i) => path.join(frameDir, String(i).padStart(5, '0') + '.jpg');
+
 async function work(w) {
-  const browser = await chromium.launch({ args: launchArgs });
-  const page = await openPage(browser);
-  for (let i = w; i < N; i += workers) {
-    if (!fs.existsSync(name(i))) {
+  const browser = await chromium.launch({ args: launchArgs, executablePath: process.env.LCP_CHROMIUM });
+  try {
+    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    let browserError = null;
+    page.on('pageerror', (error) => { browserError ??= error; });
+    await page.addInitScript((values) => { window.lcpFilmCueOverrides = values; }, cues);
+    await page.goto(url);
+    await page.waitForFunction(() => window.film?.ready, null, { timeout: 60000 });
+    await page.evaluate(() => document.fonts.ready);
+    for (let i = w; i < N; i += workers) {
       await page.evaluate((t) => window.film.renderAt(t), i / fps);
-      await page.screenshot({ path: name(i), type: 'jpeg', quality: 94 });
+      if (browserError) throw browserError;
+      const filename = path.join(frameDir, String(i).padStart(6, '0') + '.jpg');
+      await page.screenshot({ path: filename, type: 'jpeg', quality: 94, timeout: 60000 });
+      done++;
+      if (done % 120 === 0) console.log(`${done}/${N} frames`);
     }
-    done++;
-    if (done % 60 === 0) {
-      const s = (Date.now() - t0) / 1000;
-      console.log(`  ${done}/${N} frames, ${s.toFixed(0)} s elapsed, ~${((s / done) * (N - done)).toFixed(0)} s left`);
-    }
+  } finally {
+    await browser.close();
   }
-  await browser.close();
 }
-await Promise.all(Array.from({ length: workers }, (_, w) => work(w)));
-await server.close();
 
-// soundtrack, scored to the film's own timeline marks
-const wav = path.join(frameDir, 'soundtrack.wav');
-writeSoundtrack(wav, meta.duration, meta.marks);
-
-const silent = out.replace(/\.mp4$/, '-silent.mp4');
-const enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
-const run = (a) => {
-  const r = spawnSync(ffmpeg, ['-y', '-loglevel', 'error', ...a], { stdio: 'inherit' });
-  if (r.status !== 0) throw new Error('ffmpeg failed');
-};
-run(['-framerate', String(fps), '-i', path.join(frameDir, '%05d.jpg'), ...enc, silent]);
-run(['-i', silent, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
-if (!A.keep) fs.rmSync(frameDir, { recursive: true, force: true });
-console.log(`wrote ${path.relative(root, out)} and ${path.relative(root, silent)} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+try {
+  const captures = await Promise.allSettled(Array.from({ length: workers }, (_, w) => work(w)));
+  const failure = captures.find((result) => result.status === 'rejected');
+  if (failure) throw failure.reason;
+  const enc = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
+  const video = ['-hide_banner', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(frameDir, '%06d.jpg')];
+  const audio = master ? ['-i', master, '-map', '0:v:0', '-map', '1:a:0', '-c:a', 'copy'] : ['-an'];
+  // Keep AAC packets from an approved MP4 unchanged. Non-AAC stems are
+  // encoded once, without mixing, gain, padding, or truncation.
+  if (master) {
+    const codec = run(ffprobe, ['-v', 'error', '-select_streams', 'a:0', '-show_entries',
+      'stream=codec_name', '-of', 'default=nw=1:nk=1', master], true).trim();
+    if (codec !== 'aac') audio.splice(-1, 1, 'aac', '-b:a', '256k');
+  }
+  run(ffmpeg, [...video, ...audio, ...enc, out]);
+  if (mobile) {
+    fs.mkdirSync(path.dirname(mobile), { recursive: true });
+    run(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-i', out, '-vf', 'scale=-2:720',
+      '-c:a', 'copy', ...enc, '-crf', '23', mobile]);
+  }
+  console.log(`Wrote ${out}${mobile ? ` and ${mobile}` : ''}`);
+} finally {
+  await server.close();
+  if (!A.keep) fs.rmSync(frameDir, { recursive: true, force: true });
+}

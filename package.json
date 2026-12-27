@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "film": "node scripts/render-film.mjs"
+    "film": "node scripts/render-film.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "three": "^0.187.0"
