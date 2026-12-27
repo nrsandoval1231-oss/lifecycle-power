@@ -456,7 +456,8 @@ director.establishing();
 if (FILM) {
   // no live loop: the recorder calls window.film.renderAt(t) for each frame
   setupFilm({ world, director, plant, nets, decor, dust, renderer, plan, seq, cfg });
-  document.getElementById('loading').classList.add('done');
+  // Film frames must never contain the interactive loading fade.
+  document.getElementById('loading').remove();
 } else {
   writeConfig(cfg);
   ui.h.onText(cfg);
