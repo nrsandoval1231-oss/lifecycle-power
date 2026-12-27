@@ -8,11 +8,11 @@ guide. This file is the handoff for whoever works on it next.
 ## Stack and commands
 - Vite + Three.js (r0.187), plain JavaScript, no framework. All geometry is
   procedural (no model or image files), so it works offline.
-- `npm install`, `npm run dev`, `npm run build` (static `dist/`), `npm run preview`.
+- `npm install`, `npm run dev`, `node --test`, `npm run build` (static `dist/`), `npm run preview`.
 - `npm run film -- [options]` renders `video/bridge-power.mp4` frame by frame
   (needs `npm run build` first, ffmpeg on PATH and Playwright). Add
   `--swiftshader` on machines without a GPU. Takes about 13 minutes on 4 CPUs.
-- No test suite. Check changes by building, then loading the page with
+- Run the regression suite with node --test. Check changes by building, then loading the page with
   Playwright and taking screenshots. Use the three reference configs:
   `?mw=5&unit=NG2.5`, `?mw=40&unit=SMT130&n1=1&type=dc`,
   `?mw=150&unit=FT8&derate=1&type=dc`. For film mode, call
