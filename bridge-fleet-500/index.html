@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bridge Fleet 500 | Life Cycle Power</title>
+<meta name="claude:search" content="Bridge Fleet 500 is an interactive 3D fleet planner for Life Cycle Power mobile gas turbines. Deal 500 MW of 35 MW, 16 MW and 5.7 MW turbine packages from a home yard to up to five project pads, press Energize, take a tour, or tap a unit to take it offline, and watch MW online, firm capacity, gas use and time to power update. Light studio 3D scene with a navy and gold side panel. Also called a fleet configurator, dealer or sales showpiece.">
+<meta name="description" content="Bridge Fleet 500: 500 MW of mobile turbine power from Life Cycle Power that moves with your projects.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;display=swap">
+<style>
+:root{--navy:#001232;--blue:#0c488e;--gold:#fdb918;--tint:#e3edf9;--ink:#33415a;--mid:#6b7890;--line:#b4bccb;--surface:#eceef2;--panel:360px;--foot:112px;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#fff}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);font-size:14px;line-height:1.4;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:6px;min-height:44px;min-width:44px;padding:0 14px;font-weight:700;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+button:disabled{cursor:default;background:var(--surface);color:var(--mid);border-color:var(--surface)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#app{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh}
+#stage{position:absolute;inset:0;overflow:hidden;background:#eef0f2}
+#stage canvas{position:absolute;left:0;top:0;display:block;width:100%;height:100%;touch-action:none}
+#stage canvas:focus{outline:none}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:5px;font-size:12px;line-height:18px;padding:2px 8px;display:flex;gap:6px;align-items:center;will-change:transform;color:var(--navy)}
+.tag i{flex:none;width:10px;height:10px;border-radius:2px}
+.tag span{max-width:130px;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tag b{font-weight:400}
+.tag.off{line-height:15px;padding:0 5px;border-color:#c40029;color:#c40029;font-weight:700}
+#msg3d{position:absolute;max-width:320px;text-align:center;font-size:15px;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;width:max-content}
+
+#head{position:absolute;left:var(--sal);top:var(--sat);width:var(--panel);height:164px;padding:20px 24px 0;background:var(--navy);color:#fff;z-index:3}
+#mark{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-size:26px;line-height:1;letter-spacing:.08em;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+#mark::before{content:"";width:6px;height:26px;background:var(--gold)}
+#mark i{font-style:normal;color:var(--gold)}
+h1{font-size:22px;line-height:1.2;color:#fff}
+#head p{font-size:13px;color:#c9d3e6}
+
+#sheet,#pinned{display:contents}
+#fleet{position:absolute;z-index:2;top:calc(16px + var(--sat));right:calc(16px + var(--sar));max-width:calc(100% - var(--panel) - 32px);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 6px}
+#fleet h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#fleet dl{display:flex;flex-wrap:wrap;row-gap:6px}
+#fleet dl div{padding:0 14px;border-left:1px solid var(--surface)}
+#fleet dl div:first-child{border-left:0}
+dt{font-size:12px;white-space:nowrap}
+dd{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--navy)}
+#fleet dd{font-size:20px;line-height:1.35}
+#fleet dd small{font-size:12px;font-weight:400;color:var(--ink)}
+#fleet div:first-child dd{color:var(--blue)}
+
+#panel{position:absolute;z-index:2;left:var(--sal);top:calc(164px + var(--sat));bottom:calc(var(--foot) + var(--sab));width:var(--panel);overflow-y:auto;background:#fff;padding:8px 24px 16px;overscroll-behavior:contain}
+h2{font-size:13px;margin:8px 0;color:var(--navy)}
+.presets{display:grid;gap:6px}
+.presets button{text-align:left;font-weight:400}
+.presets button[aria-pressed="true"]{border:2px solid var(--blue);background:var(--tint);color:var(--blue);font-weight:700}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px}
+#remain{font-size:13px;text-align:right}
+.card{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px;margin-bottom:8px}
+.card .top{display:flex;align-items:center;gap:8px}
+.card input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:16px;font-weight:700;text-overflow:ellipsis;color:var(--navy);background:#fff}
+.card .rm{font-weight:400;font-size:20px;padding:0}
+.card .total{font-size:22px;font-weight:700;color:var(--navy);text-align:center;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.step{display:grid;grid-template-columns:1fr 44px 28px 44px;align-items:center;gap:6px;margin-top:6px}
+.step span{font-size:13px}
+.step span b{color:var(--navy)}
+.step button{font-size:20px;padding:0}
+.step output{text-align:center;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.card dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 8px;margin-top:10px}
+.card dd{font-size:14px}
+.card dt{font-size:12px;white-space:normal;line-height:1.25}
+#add{width:100%}
+#mix{list-style:none;margin-top:4px;font-size:12px}
+#mix li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--surface)}
+#mix b{color:var(--navy)}
+#foot{position:absolute;z-index:3;left:var(--sal);bottom:0;width:var(--panel);height:calc(var(--foot) + var(--sab));background:#fff;border-top:1px solid var(--surface);padding:10px 24px var(--sab);font-size:11.5px;line-height:1.35}
+#foot strong{display:block;font-size:13px;color:var(--blue)}
+
+#dock{position:absolute;z-index:2;left:calc(var(--panel) + var(--sal));right:var(--sar);bottom:calc(16px + var(--sab));display:flex;justify-content:center;gap:10px;pointer-events:none}
+#dock button{pointer-events:auto;min-width:112px;min-height:48px}
+#energize{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+#energize:hover:not(:disabled){background:var(--gold);color:var(--navy);border-color:var(--navy)}
+#over{position:absolute;z-index:2;left:calc(var(--panel) + var(--sal));right:var(--sar);bottom:calc(76px + var(--sab));display:flex;justify-content:center;padding:0 12px;pointer-events:none}
+#hint{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 14px;text-align:center}
+#tourbox{pointer-events:auto;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:8px;padding:12px 14px;width:100%;max-width:520px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tourbox p{flex:1 1 240px;font-size:14px;color:var(--navy)}
+#tourbox p small{display:block;color:var(--ink);font-size:12px}
+#tourbox .btns{display:flex;gap:8px;margin-left:auto}
+
+@media (min-width:768px) and (max-width:1100px){
+  :root{--panel:320px;--foot:124px}
+  #fleet dl div{padding:0 9px}
+  #fleet dd{font-size:18px}
+  #panel,#foot{padding-left:20px;padding-right:20px}
+}
+@media (min-width:768px) and (max-width:899px){
+  :root{--panel:292px}
+  #fleet dl{display:grid;grid-template-columns:repeat(2,auto)}
+  .card dl{grid-template-columns:1fr 1fr}
+}
+/* compact: phones in either orientation */
+@media (max-width:767px),(max-height:540px){
+  #app{display:flex;flex-direction:column}
+  #stage{position:relative;inset:auto;height:52vh;height:52dvh;flex:none}
+  #head{left:0;top:0;right:0;width:auto;height:auto;padding:calc(10px + var(--sat)) 12px 10px calc(12px + var(--sal));display:flex;align-items:center;gap:14px}
+  #mark{margin:0;font-size:20px;flex:none}
+  #mark::before{height:20px}
+  h1{font-size:16px}
+  #head p{font-size:12px;line-height:1.3}
+  #sheet{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fff;border-top:1px solid var(--line);overscroll-behavior:contain;padding-bottom:var(--sab)}
+  #pinned{display:block;position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--surface);padding:6px calc(12px + var(--sar)) 8px calc(12px + var(--sal))}
+  #fleet{position:static;max-width:none;border:0;padding:0 0 6px}
+  #fleet dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px}
+  #fleet dl div{padding:0;border:0}
+  #fleet dt{font-size:11px;white-space:normal;line-height:1.3}
+  #fleet dd{font-size:15px;line-height:1.3;white-space:normal}
+  #fleet dd small{font-size:11px;display:block;line-height:1.2}
+  #dock{position:static;gap:8px}
+  #dock button{flex:1;min-width:0;min-height:44px}
+  #panel{position:static;width:auto;overflow:visible;padding:4px calc(12px + var(--sar)) 12px calc(12px + var(--sal))}
+  #foot{position:static;width:auto;height:auto;padding:10px 12px 12px}
+  #over{left:0;right:0;bottom:auto;top:calc(52vh - 8px);top:calc(52dvh - 8px);transform:translateY(-100%);padding:0 8px}
+  #hint{font-size:12px;padding:3px 12px}
+  .tag{line-height:16px;padding:1px 6px;gap:4px}
+  .tag i{width:8px;height:8px}
+  .tag span{max-width:90px}
+  #tourbox{padding:8px 10px;gap:6px}
+  #tourbox p{font-size:12px;flex-basis:180px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #app{flex-direction:row}
+  #stage{width:56%;height:100%}
+  #sheet{border-top:0;border-left:1px solid var(--line);height:100%;min-width:0}
+  #head{right:44%}
+  #head p{display:none}
+  #over{right:44%;top:auto;bottom:calc(8px + var(--sab));transform:none}
+  #app.touring #over{left:56%;right:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="view" role="img" aria-label="3D view of the turbine fleet" tabindex="-1" hidden></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <p id="msg3d">Loading the 3D view…</p>
+  </main>
+  <header id="head">
+    <div id="mark">Life Cycle <i>Power</i></div>
+    <div><h1>Bridge Fleet 500</h1><p>500 MW of mobile turbine power that moves with your projects.</p></div>
+  </header>
+  <div id="sheet">
+    <div id="pinned">
+      <section id="fleet" aria-labelledby="fleeth"><h2 id="fleeth">Fleet totals</h2><dl id="fleetdl"></dl></section>
+      <div id="dock">
+        <button type="button" id="energize">Energize</button>
+        <button type="button" id="tour">Tour</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+    </div>
+    <aside id="panel" aria-label="Fleet dealer">
+      <h2>Start with a plan</h2>
+      <div class="presets">
+        <button type="button" data-preset="campus" aria-pressed="false">One campus (500)</button>
+        <button type="button" data-preset="three" aria-pressed="false">Three projects (250 / 154 / 96)</button>
+        <button type="button" data-preset="five" aria-pressed="false">Five sites (148 / 113 / 113 / 62 / 62)</button>
+      </div>
+      <div class="row"><h2>Your projects</h2><span id="remain"></span></div>
+      <div id="cards"></div>
+      <button type="button" id="add">+ Add project</button>
+      <h2 style="margin-top:16px">Fleet mix</h2>
+      <ul id="mix"></ul>
+    </aside>
+    <footer id="foot"><strong>From pipeline to powerline.</strong>Illustrative fleet mix. Unit ratings from Life Cycle Power's published fleet page. Time to power assumes crews start four units a day. Gas at 1,000 Btu per cubic foot. Availability and final selection by LCP. Not for construction. SMT60 and M35 equipment layouts are estimates.</footer>
+  </div>
+  <div id="over">
+    <p id="hint" role="status">Pick a plan to begin</p>
+    <div id="tourbox" role="group" aria-label="Tour" hidden>
+      <p aria-live="polite" aria-atomic="true"><small id="tourn"></small><span id="tourc"></span></p>
+      <div class="btns"><button type="button" id="tournext">Next</button><button type="button" id="tourend">End</button></div>
+    </div>
+  </div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+
+<script type="module">
+/* ================= 1. pure state, layout, calculation, format ================= */
+/* Unit catalog: ISO output, footprint, install time and heat rate from lifecyclepower.com/products-services (read December 2026). */
+const TYPES = [
+  {id: 'M35', mw: 35, len: 110, cell: 52, install: 24, heat: 9100, note: '24 hr install, no crane'},
+  {id: 'SMT130', mw: 16, len: 90, cell: 34, install: 24, heat: 10000, note: '24 hr install, no crane'},
+  {id: 'SMT60', mw: 5.7, len: 56, cell: 22, install: 4, heat: 10830, note: '4 hr install'}
+];
+const COUNTS = [9, 8, 10];
+const UNIT_TYPE = COUNTS.flatMap((n, t) => Array(n).fill(t));
+const UNITS = UNIT_TYPE.length, MAX_PROJECTS = 5, CREW_STARTS_PER_DAY = 4;
+const FLEET_MW = UNIT_TYPE.reduce((a, t) => a + TYPES[t].mw, 0);
+const COLORS = ['#0c488e', '#d9660a', '#00897f', '#7a4b91', '#b3134f'];
+const PAD_W = 450, ROW_D = 135;
+/* project pads: first corner, and which way the rows grow */
+const SITES = [
+  {x0: 300, z0: -150, zd: 1},
+  {x0: -480, z0: -210, zd: -1},
+  {x0: 0, z0: -210, zd: -1},
+  {x0: -480, z0: 215, zd: 1},
+  {x0: 0, z0: 215, zd: 1}
+];
+const YARD_RECT = {x0: -250, x1: 250, z0: -150, z1: 158};
+const YARD_Z = [-85, 35, 122];
+const PRESETS = {
+  campus: [['Campus', [9, 8, 10]]],
+  three: [['Data center', [5, 4, 2]], ['Utility', [3, 2, 3]], ['Oil and gas', [1, 2, 5]]],
+  five: [['Site 1', [3, 2, 2]], ['Site 2', [2, 2, 2]], ['Site 3', [2, 2, 2]], ['Site 4', [1, 1, 2]], ['Site 5', [1, 1, 2]]]
+};
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function createState() { return {projects: [], tripped: new Set(), energy: Infinity, energizing: false, nextId: 1}; }
+function yardHome(u) {
+  const t = UNIT_TYPE[u], k = u - UNIT_TYPE.indexOf(t);
+  return {x: (k - (COUNTS[t] - 1) / 2) * TYPES[t].cell, z: YARD_Z[t]};
+}
+const ownerOf = (s, u) => s.projects.find(p => p.units.includes(u)) || null;
+const freeUnits = (s, t) => { const out = []; for (let u = 0; u < UNITS; u++) if (UNIT_TYPE[u] === t && !ownerOf(s, u)) out.push(u); return out; };
+const countOf = (p, t) => p.units.filter(u => UNIT_TYPE[u] === t).length;
+const sorted = p => p.units.slice().sort((a, b) => a - b);
+/* shelf layout of one project's units on its pad */
+function padLayout(p) {
+  const s = SITES[p.site], slots = new Map();
+  let cur = 0, row = 0, wide = 0;
+  for (const u of sorted(p)) {
+    const cw = TYPES[UNIT_TYPE[u]].cell;
+    if (cur + cw > PAD_W) { row++; cur = 0; }
+    slots.set(u, {x: s.x0 + cur + cw / 2, z: s.z0 + s.zd * (row * ROW_D + 72)});
+    cur += cw; wide = Math.max(wide, cur);
+  }
+  const w = Math.max(wide, 60), d = p.units.length ? (row + 1) * ROW_D + 8 : 60;
+  const za = s.z0 - s.zd * 8, zb = s.z0 + s.zd * d;
+  return {slots, rect: {x0: s.x0 - 8, x1: s.x0 + w + 8, z0: Math.min(za, zb), z1: Math.max(za, zb)}, yard: {x: s.x0 + w / 2, z: s.z0 - s.zd * 30}, edgeZ: s.z0 - s.zd * 4};
+}
+function unitTarget(s, u, layouts) {
+  const p = ownerOf(s, u);
+  return p ? (layouts ? layouts.get(p.id) : padLayout(p)).slots.get(u) : yardHome(u);
+}
+/* start-up order: project by project, biggest units first */
+const startOrder = s => s.projects.flatMap(sorted);
+function unitOnline(s, u, order = startOrder(s)) {
+  const i = order.indexOf(u);
+  return i >= 0 && !s.tripped.has(u) && i < s.energy;
+}
+function startAll(s) { s.energy = Infinity; s.energizing = false; }
+function setCount(s, id, t, n) {
+  const p = s.projects.find(q => q.id === id);
+  if (!p) return false;
+  const have = countOf(p, t);
+  n = clamp(n, 0, have + freeUnits(s, t).length);
+  if (n === have) return false;
+  startAll(s);
+  if (n > have) for (let i = have; i < n; i++) p.units.push(freeUnits(s, t)[0]);
+  else {
+    const mine = sorted(p).filter(u => UNIT_TYPE[u] === t).slice(n);
+    p.units = p.units.filter(u => !mine.includes(u));
+    mine.forEach(u => s.tripped.delete(u));
+  }
+  return true;
+}
+function addProject(s) {
+  if (s.projects.length >= MAX_PROJECTS) return null;
+  const used = new Set(s.projects.map(p => p.site)), names = new Set(s.projects.map(p => p.name));
+  let site = 0; while (used.has(site)) site++;
+  let n = 1; while (names.has('Project ' + n)) n++;
+  const p = {id: s.nextId++, site, name: 'Project ' + n, units: []};
+  s.projects.push(p);
+  const t = [0, 1, 2].find(k => freeUnits(s, k).length);
+  if (t !== undefined) setCount(s, p.id, t, 1);
+  return p;
+}
+function removeProject(s, id) {
+  const gone = s.projects.find(p => p.id === id);
+  if (gone) gone.units.forEach(u => s.tripped.delete(u));
+  s.projects = s.projects.filter(p => p !== gone);
+}
+function applyPreset(s, key) {
+  startAll(s);
+  if (activePreset(s) === key) return;
+  s.tripped.clear();
+  s.projects = [];
+  PRESETS[key].forEach(([name, counts], site) => {
+    const p = {id: s.nextId++, site, name, units: []};
+    s.projects.push(p);
+    counts.forEach((n, t) => setCount(s, p.id, t, n));
+  });
+}
+const activePreset = s => Object.keys(PRESETS).find(k => {
+  const w = PRESETS[k];
+  return w.length === s.projects.length && w.every(([, c], site) => { const p = s.projects.find(q => q.site === site); return p && c.every((n, t) => countOf(p, t) === n); });
+}) || null;
+
+const mwOf = us => us.reduce((a, u) => a + TYPES[UNIT_TYPE[u]].mw, 0);
+const gasOf = us => us.reduce((a, u) => a + TYPES[UNIT_TYPE[u]].mw * TYPES[UNIT_TYPE[u]].heat, 0) * 24 / 1e6; /* MMcf/d at 1,000 Btu/scf */
+function hoursToPower(us) {
+  if (!us.length) return 0;
+  return (Math.ceil(us.length / CREW_STARTS_PER_DAY) - 1) * 24 + Math.max(...us.map(u => TYPES[UNIT_TYPE[u]].install));
+}
+function computeNumbers(s) {
+  const order = startOrder(s);
+  const projects = s.projects.map(p => {
+    const on = p.units.filter(u => unitOnline(s, u, order)), healthy = p.units.filter(u => !s.tripped.has(u));
+    const firm = healthy.length ? mwOf(healthy) - Math.max(...healthy.map(u => TYPES[UNIT_TYPE[u]].mw)) : 0;
+    return {id: p.id, units: p.units.length, assigned: mwOf(p.units), mw: mwOf(on), firm, gas: gasOf(on), hours: hoursToPower(p.units)};
+  });
+  const on = order.filter(u => unitOnline(s, u, order));
+  return {fleet: {units: UNITS, assignedUnits: order.length, mw: mwOf(on), free: FLEET_MW - mwOf(order), gas: gasOf(on)}, projects};
+}
+const oneDp = v => String(Math.round(v * 10) / 10);
+const fmt = {
+  mw: v => oneDp(v) + ' MW',
+  gas: v => v.toFixed(1) + ' MMcf/d',
+  time: h => !h ? '0 hours' : h < 48 ? h + ' hours' : oneDp(h / 24) + ' days'
+};
+
+/* ================= 2. DOM UI rendered from state ================= */
+const S = createState();
+const $ = id => document.getElementById(id);
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+let scene3d = null;
+let tour = null; /* {stop, elapsed, snapshot} */
+let hintLeft = 0;
+const defaultHint = () => S.projects.length ? 'Tap any turbine to take it offline' : 'Pick a plan to begin';
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+function makeDl(dl, defs) {
+  const out = {};
+  for (const [key, label] of defs) {
+    const div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label; div.append(dt, dd); dl.append(div); out[key] = dd;
+  }
+  return out;
+}
+const fleetDds = makeDl($('fleetdl'), [['mw', 'MW online'], ['units', 'Units'], ['free', 'In the yard'], ['gas', 'Gas at full output']]);
+const CARD_DEFS = [['mw', 'MW online'], ['firm', 'Firm, one unit out'], ['units', 'Units'], ['gas', 'Gas at full output'], ['hours', 'Time to power']];
+const mixRows = TYPES.map(t => {
+  const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+  a.innerHTML = `<b>${t.id}</b> · ${t.mw} MW · ${t.note}`;
+  li.append(a, b); $('mix').append(li);
+  return b;
+});
+const cards = new Map();
+function makeCard(p) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = '<div class="top"><input type="text" maxlength="24" autocomplete="off" aria-label="Project name"><button type="button" class="rm">×</button></div><p class="total"></p>' +
+    TYPES.map(t => `<div class="step"><span><b>${t.mw} MW</b> ${t.id}</span><button type="button" class="minus">−</button><output></output><button type="button" class="plus">+</button></div>`).join('') + '<dl></dl>';
+  const q = s => el.querySelector(s), all = s => [...el.querySelectorAll(s)];
+  const card = {el, input: q('input'), rm: q('.rm'), total: q('.total'), minus: all('.minus'), plus: all('.plus'), outs: all('output'), dds: makeDl(q('dl'), CARD_DEFS)};
+  card.input.value = p.name;
+  card.input.id = 'name' + p.id;
+  card.input.addEventListener('input', () => {
+    if (tour) return;
+    const cur = S.projects.find(x => x.id === p.id);
+    if (cur) { cur.name = card.input.value; changed(false); }
+  });
+  card.input.addEventListener('focus', () => { if (tour) { card.input.blur(); endTour(); } });
+  card.rm.addEventListener('click', () => act(() => { removeProject(S, p.id); $('add').focus({preventScroll: true}); }));
+  TYPES.forEach((t, k) => {
+    const step = d => act(() => { const cur = S.projects.find(x => x.id === p.id); if (cur) setCount(S, p.id, k, countOf(cur, k) + d); });
+    card.minus[k].addEventListener('click', () => step(-1));
+    card.plus[k].addEventListener('click', () => step(1));
+  });
+  return card;
+}
+let lastAnnounce = '';
+function fillFleet(f) {
+  setText(fleetDds.mw, fmt.mw(f.mw));
+  const txt = ` (${f.assignedUnits} assigned)`;
+  if (fleetDds.units.textContent !== f.units + txt) { const small = document.createElement('small'); small.textContent = txt; fleetDds.units.replaceChildren(String(f.units), small); }
+  setText(fleetDds.free, fmt.mw(f.free));
+  setText(fleetDds.gas, fmt.gas(f.gas));
+}
+function fillCard(dds, m) {
+  setText(dds.mw, fmt.mw(m.mw)); setText(dds.firm, fmt.mw(m.firm)); setText(dds.units, String(m.units));
+  setText(dds.gas, fmt.gas(m.gas)); setText(dds.hours, fmt.time(m.hours));
+}
+function renderNumbers(n = computeNumbers(S)) {
+  fillFleet(n.fleet);
+  S.projects.forEach((p, i) => { const c = cards.get(p.id); if (c) fillCard(c.dds, n.projects[i]); });
+}
+function renderUI() {
+  const n = computeNumbers(S), free = TYPES.map((_, t) => freeUnits(S, t).length);
+  for (const [id, c] of cards) if (!S.projects.some(p => p.id === id)) { c.el.remove(); cards.delete(id); }
+  S.projects.forEach((p, i) => {
+    let c = cards.get(p.id);
+    if (!c) { c = makeCard(p); cards.set(p.id, c); }
+    if ($('cards').children[i] !== c.el) $('cards').insertBefore(c.el, $('cards').children[i] || null);
+    if (c.input.value !== p.name) c.input.value = p.name;
+    const who = p.name.trim() || 'project';
+    c.el.style.setProperty('--c', COLORS[p.site]);
+    c.el.setAttribute('role', 'group'); c.el.setAttribute('aria-label', who);
+    c.rm.setAttribute('aria-label', 'Remove ' + who);
+    setText(c.total, fmt.mw(n.projects[i].assigned));
+    TYPES.forEach((t, k) => {
+      const have = countOf(p, k);
+      setText(c.outs[k], String(have));
+      c.minus[k].disabled = !have; c.plus[k].disabled = !free[k];
+      c.minus[k].setAttribute('aria-label', `Remove one ${t.id} from ${who}`);
+      c.plus[k].setAttribute('aria-label', `Add one ${t.id} to ${who}`);
+    });
+  });
+  renderNumbers(n);
+  TYPES.forEach((t, k) => setText(mixRows[k], `${free[k]} of ${COUNTS[k]} in yard`));
+  if (hintLeft <= 0) setText($('hint'), defaultHint());
+  setText($('remain'), n.fleet.free > 0.05 ? fmt.mw(n.fleet.free) + ' in the yard' : 'All 500 MW assigned');
+  $('add').disabled = S.projects.length >= MAX_PROJECTS || n.fleet.free < 0.05;
+  setText($('add'), S.projects.length >= MAX_PROJECTS ? 'Five projects is the maximum' : '+ Add project');
+  const active = activePreset(S);
+  document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === active)));
+  setText($('energize'), S.energizing ? 'Skip' : 'Energize');
+  if (!S.energizing && !tour) {
+    const say = `${fmt.mw(n.fleet.mw)} online. ${fmt.mw(n.fleet.free)} in the yard.`;
+    if (say !== lastAnnounce) $('live').textContent = lastAnnounce = say;
+    $('view').setAttribute('aria-label', `3D view: ${fmt.mw(n.fleet.mw)} online; ` + (S.projects.map((p, i) => `${p.name} ${fmt.mw(n.projects[i].assigned)}`).join(', ') || 'all units in the home yard') + (S.tripped.size ? `; ${S.tripped.size} units offline` : ''));
+  }
+}
+/* every state change goes through here; layout=true when allocation changed and the view should reframe */
+function changed(layout) {
+  renderUI();
+  if (scene3d) scene3d.sync(layout);
+}
+function hint(text) { $('hint').textContent = text; hintLeft = 4; }
+
+/* ================= 3. energize and tour controllers (one frame loop, no timers) ================= */
+function energizePress() {
+  endTour();
+  if (!S.projects.length) { applyPreset(S, 'three'); changed(true); }
+  if (S.energizing || rm.matches) startAll(S);
+  else { S.energy = 0; S.energizing = true; }
+  changed(false);
+}
+function act(fn) { endTour(); fn(); changed(true); }
+const CAPTIONS = [
+  'The home yard: 27 mobile turbine packages, 500 MW ready to move.',
+  'Three package sizes: 35 MW, 16 MW and 5.7 MW.',
+  'One 35 MW package leaves the yard and sets down at a project.',
+  'One fleet, three projects: 250, 154 and 96 MW.',
+  'Take a unit offline. Firm capacity shows what each site still holds.'
+];
+function startTour() {
+  endTour();
+  if (S.energizing) startAll(S);
+  tour = {stop: 0, elapsed: 0, snapshot: {projects: S.projects.map(p => ({...p, units: p.units.slice()})), tripped: new Set(S.tripped), energy: S.energy, energizing: false, nextId: S.nextId}};
+  S.tripped.clear();
+  $('tourbox').hidden = false; $('hint').hidden = true; $('tour').disabled = true; $('app').classList.add('touring');
+  showStop(0);
+  $('tournext').focus({preventScroll: true});
+}
+function showStop(i) {
+  tour.stop = i; tour.elapsed = 0;
+  startAll(S); S.tripped.clear();
+  if (i < 2) S.projects = [];
+  else if (i === 2) { S.projects = [{id: -1, site: 0, name: 'Project 1', units: [0]}]; }
+  else { S.projects = []; applyPreset(S, 'three'); if (i === 4) S.tripped.add(S.projects[0].units[0]); }
+  setText($('tourn'), `Stop ${i + 1} of ${CAPTIONS.length}`);
+  setText($('tourc'), CAPTIONS[i]);
+  setText($('tournext'), i === CAPTIONS.length - 1 ? 'Finish' : 'Next');
+  changed(true);
+}
+function nextStop() { if (!tour) return; if (tour.stop >= CAPTIONS.length - 1) endTour(); else showStop(tour.stop + 1); }
+function endTour() {
+  if (!tour) return false;
+  const snap = tour.snapshot, hadFocus = $('tourbox').contains(document.activeElement);
+  tour = null;
+  Object.assign(S, snap);
+  $('tourbox').hidden = true; $('hint').hidden = false; $('tour').disabled = false; $('app').classList.remove('touring');
+  if (hadFocus) $('tour').focus({preventScroll: true});
+  changed(true);
+  return true;
+}
+function reset() {
+  endTour();
+  Object.assign(S, createState(), {nextId: S.nextId});
+  hintLeft = 0;
+  $('panel').scrollTop = 0; $('sheet').scrollTop = 0;
+  changed(true);
+  if (scene3d) scene3d.home();
+}
+function tripUnit(u) {
+  if (tour) return;
+  if (!ownerOf(S, u)) { hint('That unit is in the yard. Add it to a project first.'); return; }
+  if (S.tripped.has(u)) { S.tripped.delete(u); hint('Unit restored'); }
+  else if (unitOnline(S, u)) { S.tripped.add(u); hint('Unit offline. Tap it again to restore.'); }
+  else { hint('That unit is still starting.'); return; }
+  changed(false);
+}
+
+$('energize').addEventListener('click', energizePress);
+$('tour').addEventListener('click', startTour);
+$('reset').addEventListener('click', reset);
+$('tournext').addEventListener('click', nextStop);
+$('tourend').addEventListener('click', endTour);
+$('add').addEventListener('click', () => act(() => { addProject(S); }));
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => act(() => applyPreset(S, b.dataset.preset))));
+addEventListener('keydown', e => { if (e.key === 'Escape') endTour(); });
+rm.addEventListener('change', () => { if (rm.matches && S.energizing) startAll(S); changed(true); });
+
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = last ? Math.min((now - last) / 1000, .25) : 0;
+  last = now;
+  if (S.energizing) {
+    const total = startOrder(S).length;
+    S.energy += dt * Math.max(4, total / 6);
+    if (S.energy >= total || rm.matches) { startAll(S); changed(false); }
+    else { renderNumbers(); if (scene3d) scene3d.sync(false); }
+  }
+  if (tour) { tour.elapsed += dt; if (tour.elapsed >= 6) nextStop(); }
+  if (hintLeft > 0 && (hintLeft -= dt) <= 0) $('hint').textContent = defaultHint();
+  if (scene3d) scene3d.frame(dt);
+}
+document.addEventListener('visibilitychange', () => { last = 0; });
+
+/* ================= 4. selfCheck ================= */
+window.selfCheck = function () {
+  const results = [];
+  const check = (name, pairs) => {
+    const bad = pairs.filter(([got, want]) => got !== want), pass = !bad.length;
+    console.log(`selfCheck ${pass ? 'PASS' : 'FAIL'}: ${name}${pass ? '' : ' ' + JSON.stringify(bad)}`);
+    results.push({name, pass});
+  };
+  check('Fleet size', [[UNITS, 27], [fmt.mw(FLEET_MW), '500 MW']]);
+  const a = createState(); applyPreset(a, 'campus');
+  let n = computeNumbers(a);
+  check('One campus', [[fmt.mw(n.fleet.mw), '500 MW'], [fmt.mw(n.fleet.free), '0 MW'], [fmt.gas(n.fleet.gas), '114.3 MMcf/d'], [fmt.mw(n.projects[0].firm), '465 MW'], [fmt.time(n.projects[0].hours), '7 days']]);
+  const b = createState(); applyPreset(b, 'three');
+  n = computeNumbers(b);
+  check('Three projects', [[n.projects.map(p => fmt.mw(p.assigned)).join('/'), '250.4 MW/154.1 MW/95.5 MW'], [fmt.mw(n.fleet.mw), '500 MW'], [n.projects.map(p => fmt.time(p.hours)).join('/'), '3 days/2 days/2 days']]);
+  const c = createState(); applyPreset(c, 'five');
+  n = computeNumbers(c);
+  check('Five sites', [[n.projects.map(p => fmt.mw(p.assigned)).join('/'), '148.4 MW/113.4 MW/113.4 MW/62.4 MW/62.4 MW'], [fmt.mw(n.fleet.free), '0 MW']]);
+  const d = createState(); applyPreset(d, 'three'); d.tripped.add(d.projects[0].units[0]);
+  n = computeNumbers(d);
+  check('One 35 MW unit offline', [[fmt.mw(n.fleet.mw), '465 MW'], [fmt.mw(n.projects[0].mw), '215.4 MW'], [fmt.mw(n.projects[0].firm), '180.4 MW']]);
+  const e = createState(); addProject(e);
+  n = computeNumbers(e);
+  check('Add project', [[fmt.mw(n.projects[0].assigned), '35 MW'], [fmt.mw(n.fleet.free), '465 MW'], [fmt.time(n.projects[0].hours), '24 hours']]);
+  const f = createState(); applyPreset(f, 'three'); f.energy = 0; f.energizing = true;
+  check('Before start-up', [[fmt.mw(computeNumbers(f).fleet.mw), '0 MW']]);
+  const seen = new Set(); let overlap = false;
+  for (const p of c.projects) for (const u of p.units) { if (seen.has(u)) overlap = true; seen.add(u); }
+  check('No unit dealt twice', [[overlap, false], [seen.size, 27]]);
+  return results;
+};
+
+/* ================= 5. 3D scene: reads state, moves each unit toward its slot ================= */
+const COMPACT = matchMedia('(max-width:767px),(max-height:540px)');
+/* the part of the stage not covered by UI, in stage pixels */
+function visibleRect() {
+  const st = $('stage').getBoundingClientRect();
+  let x = 0, y = 0, w = st.width, h = st.height;
+  if (COMPACT.matches) {
+    const top = $('head').getBoundingClientRect().bottom - st.top + 4;
+    y = top; h = st.height - top - (tour ? $('tourbox').offsetHeight + 12 : 38);
+  } else {
+    x = $('panel').getBoundingClientRect().right - st.left;
+    y = $('fleet').getBoundingClientRect().bottom - st.top + 8;
+    w = st.width - x;
+    h = st.height - y - (tour ? $('tourbox').offsetHeight + 88 : 118);
+  }
+  return {x, y, w: Math.max(w, 100), h: Math.max(h, 100)};
+}
+async function init3d() {
+  const msg = $('msg3d');
+  const placeMsg = () => { const v = visibleRect(); msg.style.left = (v.x + v.w / 2) + 'px'; msg.style.top = (v.y + v.h / 2) + 'px'; };
+  const fail = () => { msg.textContent = 'The 3D view could not load on this device or connection. The fleet controls and numbers still work.'; msg.hidden = false; $('view').hidden = true; placeMsg(); };
+  placeMsg(); addEventListener('resize', placeMsg);
+  const slow = setTimeout(fail, 15000);
+  try {
+    const {createScene} = await import('./src/scene.js');
+    scene3d = await createScene({
+      $, S, UNITS, UNIT_TYPE, TYPES, COUNTS, MAX_PROJECTS, SITES, YARD_RECT, COLORS, COMPACT, rm,
+      clamp, setText, fmt, yardHome, unitTarget, padLayout, startOrder, unitOnline, computeNumbers, visibleRect, tripUnit,
+      getTour: () => tour
+    });
+    window.fleet3d = scene3d.debug;
+    $('view').hidden = false;
+    msg.hidden = true;
+    scene3d.sync(true);
+  } catch (e) {
+    console.info('3D view unavailable: ' + (e && e.message));
+    scene3d = null;
+    fail();
+  }
+  clearTimeout(slow);
+}
+
+/* ================= 6. boot: keep the plan across a page refresh ================= */
+const hot = window.claude?.hot;
+function start(saved) {
+  try {
+    if (saved && Array.isArray(saved.projects)) {
+      for (const q of saved.projects.slice(0, MAX_PROJECTS)) {
+        const p = {id: S.nextId++, site: q.site, name: String(q.name || '').slice(0, 24), units: []};
+        if (!(p.site >= 0 && p.site < SITES.length) || S.projects.some(x => x.site === p.site)) continue;
+        S.projects.push(p);
+        (q.counts || []).forEach((n, t) => { if (t < TYPES.length) setCount(S, p.id, t, n | 0); });
+      }
+    }
+  } catch (e) { Object.assign(S, createState()); }
+  renderUI();
+  requestAnimationFrame(frame);
+  init3d();
+}
+hot?.snapshot?.(() => ({projects: (tour ? tour.snapshot.projects : S.projects).map(p => ({site: p.site, name: p.name, counts: TYPES.map((_, t) => countOf(p, t))}))}));
+if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
+</script>
+</body>
+</html>

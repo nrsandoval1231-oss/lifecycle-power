@@ -1,0 +1,34 @@
+{
+  "file": "switchyard_lo.glb",
+  "bytes": 68536,
+  "sha256": "fdf404c55293ae0744ced637b2026888825fef25f8300445495cbd17b3745e61",
+  "triangles": 3850,
+  "extents": {
+    "min": [
+      -5.18,
+      0,
+      -3.35
+    ],
+    "max": [
+      5.18,
+      5.75,
+      3.35
+    ]
+  },
+  "nodes": {
+    "switchyard": {
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 3850
+    }
+  },
+  "ao": {
+    "file": "switchyard_lo_ao.webp",
+    "size": 256,
+    "bytes": 7728,
+    "sha256": "5f9ef852dcc3d28149da8d2ffdba94eadff4c60cb67ec665e37c5de42584d649"
+  }
+}
