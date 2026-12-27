@@ -1,13 +1,19 @@
 # lifecycle-power status
 
-Reviewed [5d4da6f6da](https://github.com/nrsandoval1231-oss/lifecycle-power/commit/5d4da6f6dab4b4468ea4d39e56aa784ee73acc9e) on December 26, 2026. The default branch contains the following references.
+Reviewed [main at 05caa27139](https://github.com/nrsandoval1231-oss/lifecycle-power/commit/05caa27139bc6aa0e49df2716dd45bde5506a0a3) on December 27, 2026.
 
-[README.md](README.md) · [AGENTS.md](AGENTS.md)
+[PR #1](https://github.com/nrsandoval1231-oss/lifecycle-power/pull/1) merged the [reviewed candidate](https://github.com/nrsandoval1231-oss/lifecycle-power/commit/e7fcd66ee9f58a41a052e2bfd67fdec2ba51e79b). Bridge Power Film V2 and the deterministic recorder are integrated. Film mode removes the loading overlay before capture. The interactive configurator remains available.
 
-Open work excluded from this snapshot — [#1](https://github.com/nrsandoval1231-oss/lifecycle-power/pull/1).
+## Verification
 
-No product tests were run. Runtime behavior remains unverified in this review.
+At the merge tree, `npm test` passed 8 tests and `npm run build` passed. The Chromium film regression passed at 1280×720 and 390×844, checking the loading overlay and repeated frames. Reference configurations also passed browser smoke checks on the reviewed candidate.
+
+Private media and approved audio stems remain outside Git. This verification does not establish new engineering or commercial sign-off.
+
+## References
+
+[README.md](README.md) · [AGENTS.md](AGENTS.md) · [MISSION.md](MISSION.md) · [MEMORY.md](MEMORY.md)
 
 ## Next action
 
-Check [README.md](README.md) against the verified revision before relying on its claims. Review the [mission](MISSION.md) before starting a new assignment.
+Use the project verification instructions before subsequent changes. Obtain the applicable owner approval for releases and external services.
