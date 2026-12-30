@@ -1,5 +1,7 @@
 # Notes for coding agents
 
+When stuck, uncertain, or recovering from context loss, reread the canonical PRD (or the governing mission or specification if no PRD exists), confirm the intended outcome and acceptance criteria, then continue within the approved scope.
+
 A 3D sales showpiece for Life Cycle Power (mobile gas turbine bridge power).
 The page shows a turbine plant assembling itself on a customer site, and
 `?film=1` turns it into a scripted explainer video. The README is the user
